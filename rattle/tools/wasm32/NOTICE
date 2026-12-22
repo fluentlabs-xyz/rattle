@@ -1,0 +1,23 @@
+Opcode signature metadata in opcodes.json is derived from:
+  WABT 1.0.39, include/wabt/opcode.def
+  https://github.com/WebAssembly/wabt/blob/1.0.39/include/wabt/opcode.def
+  Copyright 2017 WebAssembly Community Group participants
+  Apache License, Version 2.0.
+
+Instruction names and feature groups in instruction_profile.json are derived from:
+  wasmparser 0.264.0, src/lib.rs; wast 264.0.0, src/core/expr.rs
+  https://github.com/bytecodealliance/wasm-tools
+  Apache License, Version 2.0 (one of the offered licenses).
+
+Conformance scenarios in instruction_cases.json are adapted from:
+  WebAssembly/spec, test/core
+  Revision 7296ef2a49f97948933a429d754ef3beb4a132ac
+  https://github.com/WebAssembly/spec/tree/7296ef2a49f97948933a429d754ef3beb4a132ac/test/core
+  WebAssembly Community Group participants
+  Apache License, Version 2.0; see the repository root LICENSE.
+
+The complete test/core script suite is fetched by spec_suite.py from the same
+revision. suite.lock.json records the SHA-256 of every upstream .wast file;
+the downloaded archive SHA-256 is:
+  b7704d504409424d4e73153bc9fcf6253f0a7230f7a2a63bf5b22ce0e54cb05d
+Upstream tests remain under the Apache License, Version 2.0.

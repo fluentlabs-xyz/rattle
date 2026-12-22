@@ -1,0 +1,22 @@
+// Copyright 2026 Fluent Labs
+// SPDX-License-Identifier: Apache-2.0
+
+pub fn signed64(a: i64, b: i64) -> i64 {
+    a + b
+}
+
+pub fn square_root(value: f64) -> f64 {
+    core::intrinsics::sqrt(value)
+}
+
+pub fn rotate(value: u64, amount: u64) -> u64 {
+    core::wasm::i64_rotl(value, amount)
+}
+
+pub fn vector_add(output: *mut u8, a: *const u8, b: *const u8) {
+    core::wasm::i8x16_add(output, a, b)
+}
+
+pub fn gc_answer() -> u32 {
+    core::wasm::gc_answer()
+}

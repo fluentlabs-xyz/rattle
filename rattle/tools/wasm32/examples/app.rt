@@ -1,0 +1,103 @@
+// Copyright 2026 Fluent Labs
+// SPDX-License-Identifier: Apache-2.0
+
+// Small, dependency-free Rattle app. The wasm32 prototype exports each function by name.
+
+pub fn word_bytes() -> usize {
+    core::mem::size_of::<usize>()
+}
+
+pub fn add(a: u32, b: u32) -> u32 {
+    a + b
+}
+
+pub fn subtract(a: u32, b: u32) -> u32 {
+    a - b
+}
+
+pub fn multiply(a: u32, b: u32) -> u32 {
+    a * b
+}
+
+pub fn wrapping_add(a: u32, b: u32) -> u32 {
+    core::intrinsics::wrapping_add(a, b)
+}
+
+pub fn next_word(value: usize) -> usize {
+    value + 1
+}
+
+pub fn triangular(n: u32) -> u32 {
+    let mut i = 0u32;
+    let mut sum = 0u32;
+    while i < n {
+        i += 1;
+        sum += i;
+    }
+    sum
+}
+
+pub fn fib(n: u32) -> u32 {
+    let mut i = 0u32;
+    let mut a = 0u32;
+    let mut b = 1u32;
+    while i < n {
+        let next = a + b;
+        a = b;
+        b = next;
+        i += 1;
+    }
+    a
+}
+
+pub fn choose(flag: bool, a: u32, b: u32) -> u32 {
+    if flag { a } else { b }
+}
+
+pub fn classify(value: u32) -> u32 {
+    match value {
+        0 => 7,
+        1 | 2 => 9,
+        _ => 11,
+    }
+}
+
+pub fn nested(n: u32) -> u32 {
+    let mut i = 0u32;
+    let mut count = 0u32;
+    while i < n {
+        i += 1;
+        let mut j = 0u32;
+        loop {
+            j += 1;
+            if j == 2 { continue; }
+            if j == 5 { break; }
+            count += 1;
+        }
+    }
+    count
+}
+
+pub fn divide(a: u32, b: u32) -> u32 {
+    a / b
+}
+
+pub fn narrow(n: u32) -> u8 {
+    n as u8
+}
+
+pub fn echo16(value: u16) -> u16 {
+    value
+}
+
+pub fn invert(value: bool) -> bool {
+    !value
+}
+
+pub fn countdown(n: u32) -> u32 {
+    if n == 0 { 0 } else { countdown(n - 1) + 1 }
+}
+
+pub fn main() -> u8 {
+    add(triangular(8), 6) as u8
+}

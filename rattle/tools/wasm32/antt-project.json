@@ -1,0 +1,28 @@
+{
+  "name": "RattleWasm32",
+  "mounts": {
+    "Rattle.base.specs": "../../reference/mounts/base",
+    "Rattle.body.specs": "../../reference/mounts/body",
+    "Rattle.limits.specs": "../../reference/mounts/limits",
+    "Rattle.syntax.specs": "../../reference/mounts/syntax",
+    "RattleDenotation": "../../logic/semantics/denotation",
+    "RattleIeee": "../../logic/semantics/ieee",
+    "RattleIntegers": "../../logic/semantics/integers",
+    "RattleLanguage": "../../logic/semantics/language",
+    "RattleTypeCheck": "../../logic/guarantees/typecheck",
+    "RattleMachine": "../../logic/semantics/machine",
+    "RattleMemory": "../../logic/semantics/memory",
+    "RattleTrees": "../../logic/semantics/trees",
+    "std": "../../../antt/lib",
+    "native": "../../../antt/lib/native",
+    "text": "../../../antt/lib/native-text",
+    "Rattle.syntax.types": "../../reference/mounts/syntax_types",
+    "RattleLemmas": "../../reference/mounts/lemmas",
+    "RattleReference": "../../reference"
+  },
+  "native-extensions": [
+    "nat",
+    "char",
+    "string"
+  ]
+}

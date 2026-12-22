@@ -1,0 +1,262 @@
+-- Copyright 2026 Fluent Labs
+-- SPDX-License-Identifier: Apache-2.0
+
+-- Export real reference-frontend MIR as JSON. This is not a proof-producing backend.
+
+from Prim.Native.Nat use suc, zero, ℕ, ◌%◌, ◌/◌
+from Prim.Native.String use String, ◌++◌
+use RattleIeee.Arithmetic as A
+use RattleIeee.Float as F
+use RattleLanguage.Syntax as M
+from RattleLanguage.Target use Target, bits32, little_endian
+from RattleReference.Checks.Layouts use check_layouts
+from RattleReference.Encoding.BuiltIn use Definition, of_code
+from RattleReference.Encoding.Numbering use never_type
+from RattleReference.Names.Items use Items, a_function, attribute, item
+from RattleReference.Prelude use
+    List, Result, Text, [], accepted, false, get_or, invalid, map, none, not, pure, refused,
+    require, some, text, true, try_map, ◌==◌, ◌>>=◌, ◌>>◌, ◌∷◌
+from RattleReference.Prelude.Failures use Failure
+from RattleReference.Program.Crates use compile_crate
+from RattleReference.Program.Linking use Compiled, link, no_crates
+from std.Path use refl
+
+abbrev pub wasm32 : Target
+wasm32 = record {
+  pointer_size = bits32;
+  pointer_align = 4;
+  int_max_align = 8;
+  are_powers = (2, 3, refl, refl);
+  endianness = little_endian;
+  max_atomic_size = 4;
+  has_fetch = λ _ _. false;
+  page_size = 65536;
+  has_system_calls = false;
+  has_mapping = false;
+  has_threads = false;
+  has_thread_locals = false;
+}
+
+-- Decimal rendering with explicit fuel, including the reference's large generated item ids.
+abbrev decimal : (fuel n : ℕ) → String
+decimal zero _ = ""
+decimal (suc fuel) n =
+    let digit = get_or [ "0", "1", "2", "3", "4", "5", "6", "7", "8", "9" ] (n % 10) "" in
+    elim (RattleReference.Prelude.◌<◌ n 10) [
+      | true ↦ digit
+      | false ↦ decimal fuel (n / 10) ++ digit
+    ]
+
+abbrev number : ℕ → String
+number = decimal 100
+
+abbrev comma : List String → String
+comma [] = ""
+comma [ first ] = first
+comma (first ∷ rest) = first ++ "," ++ comma rest
+
+abbrev array : List String → String
+array fields = "[" ++ comma fields ++ "]"
+
+abbrev tag : String → List String → String
+tag name fields = array (("\"" ++ name ++ "\"") ∷ fields)
+
+abbrev int_ty : M.IntTy → String
+int_ty M.u8 = "u8"
+int_ty M.u16 = "u16"
+int_ty M.u32 = "u32"
+int_ty M.u64 = "u64"
+int_ty M.u128 = "u128"
+int_ty M.i8 = "i8"
+int_ty M.i16 = "i16"
+int_ty M.i32 = "i32"
+int_ty M.i64 = "i64"
+int_ty M.i128 = "i128"
+
+abbrev ty : M.Ty → String
+ty M.unit = tag "unit" []
+ty M.bool = tag "bool" []
+ty M.usize = tag "usize" []
+ty M.isize = tag "isize" []
+ty M.raw_pointer = tag "raw_pointer" []
+ty M.non_null = tag "non_null" []
+ty (M.int n) = tag (int_ty n) []
+ty (M.float F.binary32) = tag "f32" []
+ty (M.float F.binary64) = tag "f64" []
+ty (M.maybe_nan F.binary32) = tag "maybe_f32" []
+ty (M.maybe_nan F.binary64) = tag "maybe_f64" []
+ty (M.generic n) = tag "generic" [ number n ]
+ty _ = tag "unsupported" []
+
+abbrev mode : M.Mode → String
+mode M.strict = "strict"
+mode M.wrapping = "wrapping"
+mode M.saturating = "saturating"
+mode M.any_nan = "any_nan"
+
+abbrev binary : M.BinaryOp → String
+binary (M.add m) = tag "add" [ "\"" ++ mode m ++ "\"" ]
+binary (M.sub m) = tag "sub" [ "\"" ++ mode m ++ "\"" ]
+binary (M.mul m) = tag "mul" [ "\"" ++ mode m ++ "\"" ]
+binary (M.div m) = tag "div" [ "\"" ++ mode m ++ "\"" ]
+binary (M.rem m) = tag "rem" [ "\"" ++ mode m ++ "\"" ]
+binary (M.shl m) = tag "shl" [ "\"" ++ mode m ++ "\"" ]
+binary (M.shr m) = tag "shr" [ "\"" ++ mode m ++ "\"" ]
+binary (M.min m) = tag "min" [ "\"" ++ mode m ++ "\"" ]
+binary (M.max m) = tag "max" [ "\"" ++ mode m ++ "\"" ]
+binary (M.minimum m) = tag "minimum" [ "\"" ++ mode m ++ "\"" ]
+binary (M.maximum m) = tag "maximum" [ "\"" ++ mode m ++ "\"" ]
+binary M.rotate_left = tag "rotl" []
+binary M.rotate_right = tag "rotr" []
+binary M.copy_sign = tag "copy_sign" []
+binary M.three_way = tag "three_way" []
+binary M.bit_nand = tag "nand" []
+binary M.bit_and = tag "and" []
+binary M.bit_or = tag "or" []
+binary M.bit_xor = tag "xor" []
+binary M.eq = tag "eq" []
+binary M.ne = tag "ne" []
+binary M.lt = tag "lt" []
+binary M.le = tag "le" []
+binary M.gt = tag "gt" []
+binary M.ge = tag "ge" []
+binary _ = tag "unsupported" []
+
+abbrev unary : M.UnaryOp → String
+unary M.not = tag "not" []
+unary M.neg = tag "neg" []
+unary (M.abs m) = tag "abs" [ "\"" ++ mode m ++ "\"" ]
+unary M.leading_zeros = tag "clz" []
+unary M.trailing_zeros = tag "ctz" []
+unary M.count_ones = tag "popcnt" []
+unary M.swap_bytes = tag "swap_bytes" []
+unary M.reverse_bits = tag "reverse_bits" []
+unary M.is_nan = tag "is_nan" []
+unary M.canonical = tag "canonical" []
+unary (M.sqrt m) = tag "sqrt" [ "\"" ++ mode m ++ "\"" ]
+unary (M.to_whole m A.toward_negative) = tag "floor" [ "\"" ++ mode m ++ "\"" ]
+unary (M.to_whole m A.toward_positive) = tag "ceil" [ "\"" ++ mode m ++ "\"" ]
+unary (M.to_whole m A.toward_zero) = tag "trunc" [ "\"" ++ mode m ++ "\"" ]
+unary (M.to_whole m A.ties_even) = tag "nearest" [ "\"" ++ mode m ++ "\"" ]
+unary _ = tag "unsupported" []
+
+abbrev operand : M.Operand → String
+operand (M.copy n) = tag "copy" [ number n ]
+operand (M.constant t n) = tag "constant" [ ty t, number n ]
+
+abbrev place : M.Place → String
+place (M.deref o t) = tag "deref" [ operand o, ty t ]
+place (M.further p o) = tag "further" [ place p, operand o ]
+place (M.unaligned p) = tag "unaligned" [ place p ]
+place _ = tag "unsupported" []
+
+abbrev rvalue : M.Rvalue → String
+rvalue (M.operand o) = tag "operand" [ operand o ]
+rvalue (M.binary op t a b) = tag "binary" [ binary op, ty t, operand a, operand b ]
+rvalue (M.unary op t a) = tag "unary" [ unary op, ty t, operand a ]
+rvalue (M.cast a b o) = tag "cast" [ ty a, ty b, operand o ]
+rvalue (M.truncating_cast a b o) = tag "truncating_cast" [ ty a, ty b, operand o ]
+rvalue (M.saturating_cast a b o) = tag "saturating_cast" [ ty a, ty b, operand o ]
+rvalue (M.bit_cast a b o) = tag "bit_cast" [ ty a, ty b, operand o ]
+rvalue (M.rounding_cast m a b o) =
+    tag "rounding_cast" [ ty a, ty b, operand o, "\"" ++ mode m ++ "\"" ]
+rvalue (M.intrinsic (M.select _) [ condition, on_true, on_false ]) =
+    tag "select" [ operand condition, operand on_true, operand on_false ]
+rvalue (M.intrinsic (M.black_box _) [ o ]) = tag "black_box" [ operand o ]
+rvalue (M.intrinsic M.addr [ o ]) = tag "pointer" [ operand o ]
+rvalue (M.intrinsic M.with_exposed_provenance [ o ]) = tag "pointer" [ operand o ]
+rvalue (M.intrinsic M.expose_provenance [ o ]) = tag "pointer" [ operand o ]
+rvalue (M.choose_bits _ o) = tag "operand" [ operand o ]
+rvalue (M.size_of t) = tag "size_of" [ ty t ]
+rvalue (M.align_of t) = tag "align_of" [ ty t ]
+rvalue (M.const_value n) = tag "const_value" [ number n ]
+rvalue (M.load p) = tag "load" [ place p ]
+rvalue (M.function_pointer (M.function id [])) = tag "function_pointer" [ number id ]
+rvalue (M.c_function_pointer id) = tag "function_pointer" [ number id ]
+rvalue (M.address_of p) = tag "address_of" [ place p ]
+rvalue _ = tag "unsupported" []
+
+abbrev generic : M.GenericArg → String
+generic (M.known n) = tag "known" [ number n ]
+generic _ = tag "unsupported" []
+
+mod _ (items : Items) where
+  abbrev mutual
+    statement : M.Statement → String
+    statement (M.assign n v) = tag "assign" [ number n, rvalue v ]
+    statement (M.store p o) = tag "store" [ place p, operand o ]
+    statement (M.with_storage n t b) = tag "with_storage" [ number n, ty t, body b ]
+    statement (M.call n (M.function id generics) args) = tag "call" [ number n, number id,
+        array (map operand args), array (map generic generics),
+        array (map number (item items id).name),
+        array (
+          map number
+            (RattleReference.Prelude.unwrap_or (attribute (item items id) "intrinsic") [])) ]
+    statement (M.call n (M.indirect pointer) args) =
+        tag "indirect" [ number n, operand pointer, array (map operand args) ]
+    statement (M.cond o a b) = tag "cond" [ operand o, body a, body b ]
+    statement (M.switch o arms) = tag "switch" [ operand o, cases arms ]
+    statement (M.block b) = tag "block" [ body b ]
+    statement (M.loop b) = tag "loop" [ body b ]
+    statement (M.exit n) = tag "exit" [ number n ]
+    statement (M.return o) = tag "return" [ operand o ]
+    statement (M.label _) = tag "label" []
+    statement (M.abort _) = tag "unreachable" []
+    statement M.unreachable = tag "unreachable" []
+    statement _ = tag "unsupported" []
+
+    body : M.Body → String
+    body M.skip = tag "skip" []
+    body (M.seq s b) = tag "seq" [ statement s, body b ]
+
+    cases : M.Arms → String
+    cases (M.otherwise b) = tag "otherwise" [ body b ]
+    cases (M.arm keys b rest) = tag "arm" [ array (map number keys), body b, cases rest ]
+
+abbrev term : M.Term → String
+term (M.type_term t) = tag "type" [ ty t ]
+term (M.named_term id []) = elim (id == never_type) [
+  | true ↦ tag "type" [ tag "never" [] ]
+  | false ↦ tag "unsupported" []
+]
+term (M.const_term n) = tag "const" [ number n ]
+term _ = tag "unsupported" []
+
+abbrev definition : Compiled → Definition → Result String
+definition crates (of_code id f) = do
+  let owner = item crates.items id
+  require (elim owner.kind [ a_function _ ↦ not owner.is_const | _ ↦ false ])
+      "wasm32 prototype supports functions only, without source constants or const fn"
+  pure (
+      tag "function" [ number id, array (map number (item crates.items id).name),
+        number f.generics.parameter_count, array (map term f.generics.terms),
+        array (map ty f.parameters), ty f.result, array (map ty f.variables),
+        body crates.items f.body ])
+definition _ _ =
+    invalid "wasm32 prototype supports functions only, without statics, constants or user types"
+
+abbrev compiled : Text → Text → Result String
+compiled core_source source = do
+  core ←
+      compile_crate
+        (no_crates (record { max_type_depth = 128 })
+          (record { search_depth = 128; max_macro_depth = 128 }))
+        (record { name = text "core"; dependencies = []; files = [ ([], core_source) ] })
+  app ←
+      compile_crate core (record { name = text "app"; dependencies = []; files = [ ([], source) ] })
+  let program = link (λ _. none) app
+  check_layouts (record program.declarations { target = wasm32 }) app.definitions
+  functions ← try_map app.definitions (definition app)
+  pure (array functions)
+
+abbrev failure : Failure → String
+failure (Failure.invalid why) = why
+failure (Failure.undecided why) = "reference frontend does not support: " ++ why
+failure Failure.no_fuel = "reference frontend ran out of fuel"
+failure (Failure.internal_error why) = "reference frontend internal error: " ++ why
+
+abbrev pub export : Text → Text → String
+export core_source source = elim (compiled core_source source tt) [
+  | accepted (json, _) ↦ json
+  | refused why ↦ "ERROR: " ++ failure why
+]

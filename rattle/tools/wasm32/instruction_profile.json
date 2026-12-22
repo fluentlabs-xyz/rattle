@@ -1,0 +1,2850 @@
+{
+  "profile": "WebAssembly Core 3.0, threads and wide-arithmetic",
+  "source": "wasmparser 0.264.0 for_each_operator and wast 264.0.0 core/expr.rs",
+  "license": "Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT",
+  "instructions": [
+    {
+      "variant": "Unreachable",
+      "feature": "mvp",
+      "wat": "unreachable"
+    },
+    {
+      "variant": "Nop",
+      "feature": "mvp",
+      "wat": "nop"
+    },
+    {
+      "variant": "Block",
+      "feature": "mvp",
+      "wat": "block"
+    },
+    {
+      "variant": "Loop",
+      "feature": "mvp",
+      "wat": "loop"
+    },
+    {
+      "variant": "If",
+      "feature": "mvp",
+      "wat": "if"
+    },
+    {
+      "variant": "Else",
+      "feature": "mvp",
+      "wat": "else"
+    },
+    {
+      "variant": "End",
+      "feature": "mvp",
+      "wat": "end"
+    },
+    {
+      "variant": "Br",
+      "feature": "mvp",
+      "wat": "br"
+    },
+    {
+      "variant": "BrIf",
+      "feature": "mvp",
+      "wat": "br_if"
+    },
+    {
+      "variant": "BrTable",
+      "feature": "mvp",
+      "wat": "br_table"
+    },
+    {
+      "variant": "Return",
+      "feature": "mvp",
+      "wat": "return"
+    },
+    {
+      "variant": "Call",
+      "feature": "mvp",
+      "wat": "call"
+    },
+    {
+      "variant": "CallIndirect",
+      "feature": "mvp",
+      "wat": "call_indirect"
+    },
+    {
+      "variant": "Drop",
+      "feature": "mvp",
+      "wat": "drop"
+    },
+    {
+      "variant": "Select",
+      "feature": "mvp",
+      "wat": "select"
+    },
+    {
+      "variant": "LocalGet",
+      "feature": "mvp",
+      "wat": "local.get"
+    },
+    {
+      "variant": "LocalSet",
+      "feature": "mvp",
+      "wat": "local.set"
+    },
+    {
+      "variant": "LocalTee",
+      "feature": "mvp",
+      "wat": "local.tee"
+    },
+    {
+      "variant": "GlobalGet",
+      "feature": "mvp",
+      "wat": "global.get"
+    },
+    {
+      "variant": "GlobalSet",
+      "feature": "mvp",
+      "wat": "global.set"
+    },
+    {
+      "variant": "I32Load",
+      "feature": "mvp",
+      "wat": "i32.load"
+    },
+    {
+      "variant": "I64Load",
+      "feature": "mvp",
+      "wat": "i64.load"
+    },
+    {
+      "variant": "F32Load",
+      "feature": "mvp",
+      "wat": "f32.load"
+    },
+    {
+      "variant": "F64Load",
+      "feature": "mvp",
+      "wat": "f64.load"
+    },
+    {
+      "variant": "I32Load8S",
+      "feature": "mvp",
+      "wat": "i32.load8_s"
+    },
+    {
+      "variant": "I32Load8U",
+      "feature": "mvp",
+      "wat": "i32.load8_u"
+    },
+    {
+      "variant": "I32Load16S",
+      "feature": "mvp",
+      "wat": "i32.load16_s"
+    },
+    {
+      "variant": "I32Load16U",
+      "feature": "mvp",
+      "wat": "i32.load16_u"
+    },
+    {
+      "variant": "I64Load8S",
+      "feature": "mvp",
+      "wat": "i64.load8_s"
+    },
+    {
+      "variant": "I64Load8U",
+      "feature": "mvp",
+      "wat": "i64.load8_u"
+    },
+    {
+      "variant": "I64Load16S",
+      "feature": "mvp",
+      "wat": "i64.load16_s"
+    },
+    {
+      "variant": "I64Load16U",
+      "feature": "mvp",
+      "wat": "i64.load16_u"
+    },
+    {
+      "variant": "I64Load32S",
+      "feature": "mvp",
+      "wat": "i64.load32_s"
+    },
+    {
+      "variant": "I64Load32U",
+      "feature": "mvp",
+      "wat": "i64.load32_u"
+    },
+    {
+      "variant": "I32Store",
+      "feature": "mvp",
+      "wat": "i32.store"
+    },
+    {
+      "variant": "I64Store",
+      "feature": "mvp",
+      "wat": "i64.store"
+    },
+    {
+      "variant": "F32Store",
+      "feature": "mvp",
+      "wat": "f32.store"
+    },
+    {
+      "variant": "F64Store",
+      "feature": "mvp",
+      "wat": "f64.store"
+    },
+    {
+      "variant": "I32Store8",
+      "feature": "mvp",
+      "wat": "i32.store8"
+    },
+    {
+      "variant": "I32Store16",
+      "feature": "mvp",
+      "wat": "i32.store16"
+    },
+    {
+      "variant": "I64Store8",
+      "feature": "mvp",
+      "wat": "i64.store8"
+    },
+    {
+      "variant": "I64Store16",
+      "feature": "mvp",
+      "wat": "i64.store16"
+    },
+    {
+      "variant": "I64Store32",
+      "feature": "mvp",
+      "wat": "i64.store32"
+    },
+    {
+      "variant": "MemorySize",
+      "feature": "mvp",
+      "wat": "memory.size"
+    },
+    {
+      "variant": "MemoryGrow",
+      "feature": "mvp",
+      "wat": "memory.grow"
+    },
+    {
+      "variant": "I32Const",
+      "feature": "mvp",
+      "wat": "i32.const"
+    },
+    {
+      "variant": "I64Const",
+      "feature": "mvp",
+      "wat": "i64.const"
+    },
+    {
+      "variant": "F32Const",
+      "feature": "mvp",
+      "wat": "f32.const"
+    },
+    {
+      "variant": "F64Const",
+      "feature": "mvp",
+      "wat": "f64.const"
+    },
+    {
+      "variant": "I32Eqz",
+      "feature": "mvp",
+      "wat": "i32.eqz"
+    },
+    {
+      "variant": "I32Eq",
+      "feature": "mvp",
+      "wat": "i32.eq"
+    },
+    {
+      "variant": "I32Ne",
+      "feature": "mvp",
+      "wat": "i32.ne"
+    },
+    {
+      "variant": "I32LtS",
+      "feature": "mvp",
+      "wat": "i32.lt_s"
+    },
+    {
+      "variant": "I32LtU",
+      "feature": "mvp",
+      "wat": "i32.lt_u"
+    },
+    {
+      "variant": "I32GtS",
+      "feature": "mvp",
+      "wat": "i32.gt_s"
+    },
+    {
+      "variant": "I32GtU",
+      "feature": "mvp",
+      "wat": "i32.gt_u"
+    },
+    {
+      "variant": "I32LeS",
+      "feature": "mvp",
+      "wat": "i32.le_s"
+    },
+    {
+      "variant": "I32LeU",
+      "feature": "mvp",
+      "wat": "i32.le_u"
+    },
+    {
+      "variant": "I32GeS",
+      "feature": "mvp",
+      "wat": "i32.ge_s"
+    },
+    {
+      "variant": "I32GeU",
+      "feature": "mvp",
+      "wat": "i32.ge_u"
+    },
+    {
+      "variant": "I64Eqz",
+      "feature": "mvp",
+      "wat": "i64.eqz"
+    },
+    {
+      "variant": "I64Eq",
+      "feature": "mvp",
+      "wat": "i64.eq"
+    },
+    {
+      "variant": "I64Ne",
+      "feature": "mvp",
+      "wat": "i64.ne"
+    },
+    {
+      "variant": "I64LtS",
+      "feature": "mvp",
+      "wat": "i64.lt_s"
+    },
+    {
+      "variant": "I64LtU",
+      "feature": "mvp",
+      "wat": "i64.lt_u"
+    },
+    {
+      "variant": "I64GtS",
+      "feature": "mvp",
+      "wat": "i64.gt_s"
+    },
+    {
+      "variant": "I64GtU",
+      "feature": "mvp",
+      "wat": "i64.gt_u"
+    },
+    {
+      "variant": "I64LeS",
+      "feature": "mvp",
+      "wat": "i64.le_s"
+    },
+    {
+      "variant": "I64LeU",
+      "feature": "mvp",
+      "wat": "i64.le_u"
+    },
+    {
+      "variant": "I64GeS",
+      "feature": "mvp",
+      "wat": "i64.ge_s"
+    },
+    {
+      "variant": "I64GeU",
+      "feature": "mvp",
+      "wat": "i64.ge_u"
+    },
+    {
+      "variant": "F32Eq",
+      "feature": "mvp",
+      "wat": "f32.eq"
+    },
+    {
+      "variant": "F32Ne",
+      "feature": "mvp",
+      "wat": "f32.ne"
+    },
+    {
+      "variant": "F32Lt",
+      "feature": "mvp",
+      "wat": "f32.lt"
+    },
+    {
+      "variant": "F32Gt",
+      "feature": "mvp",
+      "wat": "f32.gt"
+    },
+    {
+      "variant": "F32Le",
+      "feature": "mvp",
+      "wat": "f32.le"
+    },
+    {
+      "variant": "F32Ge",
+      "feature": "mvp",
+      "wat": "f32.ge"
+    },
+    {
+      "variant": "F64Eq",
+      "feature": "mvp",
+      "wat": "f64.eq"
+    },
+    {
+      "variant": "F64Ne",
+      "feature": "mvp",
+      "wat": "f64.ne"
+    },
+    {
+      "variant": "F64Lt",
+      "feature": "mvp",
+      "wat": "f64.lt"
+    },
+    {
+      "variant": "F64Gt",
+      "feature": "mvp",
+      "wat": "f64.gt"
+    },
+    {
+      "variant": "F64Le",
+      "feature": "mvp",
+      "wat": "f64.le"
+    },
+    {
+      "variant": "F64Ge",
+      "feature": "mvp",
+      "wat": "f64.ge"
+    },
+    {
+      "variant": "I32Clz",
+      "feature": "mvp",
+      "wat": "i32.clz"
+    },
+    {
+      "variant": "I32Ctz",
+      "feature": "mvp",
+      "wat": "i32.ctz"
+    },
+    {
+      "variant": "I32Popcnt",
+      "feature": "mvp",
+      "wat": "i32.popcnt"
+    },
+    {
+      "variant": "I32Add",
+      "feature": "mvp",
+      "wat": "i32.add"
+    },
+    {
+      "variant": "I32Sub",
+      "feature": "mvp",
+      "wat": "i32.sub"
+    },
+    {
+      "variant": "I32Mul",
+      "feature": "mvp",
+      "wat": "i32.mul"
+    },
+    {
+      "variant": "I32DivS",
+      "feature": "mvp",
+      "wat": "i32.div_s"
+    },
+    {
+      "variant": "I32DivU",
+      "feature": "mvp",
+      "wat": "i32.div_u"
+    },
+    {
+      "variant": "I32RemS",
+      "feature": "mvp",
+      "wat": "i32.rem_s"
+    },
+    {
+      "variant": "I32RemU",
+      "feature": "mvp",
+      "wat": "i32.rem_u"
+    },
+    {
+      "variant": "I32And",
+      "feature": "mvp",
+      "wat": "i32.and"
+    },
+    {
+      "variant": "I32Or",
+      "feature": "mvp",
+      "wat": "i32.or"
+    },
+    {
+      "variant": "I32Xor",
+      "feature": "mvp",
+      "wat": "i32.xor"
+    },
+    {
+      "variant": "I32Shl",
+      "feature": "mvp",
+      "wat": "i32.shl"
+    },
+    {
+      "variant": "I32ShrS",
+      "feature": "mvp",
+      "wat": "i32.shr_s"
+    },
+    {
+      "variant": "I32ShrU",
+      "feature": "mvp",
+      "wat": "i32.shr_u"
+    },
+    {
+      "variant": "I32Rotl",
+      "feature": "mvp",
+      "wat": "i32.rotl"
+    },
+    {
+      "variant": "I32Rotr",
+      "feature": "mvp",
+      "wat": "i32.rotr"
+    },
+    {
+      "variant": "I64Clz",
+      "feature": "mvp",
+      "wat": "i64.clz"
+    },
+    {
+      "variant": "I64Ctz",
+      "feature": "mvp",
+      "wat": "i64.ctz"
+    },
+    {
+      "variant": "I64Popcnt",
+      "feature": "mvp",
+      "wat": "i64.popcnt"
+    },
+    {
+      "variant": "I64Add",
+      "feature": "mvp",
+      "wat": "i64.add"
+    },
+    {
+      "variant": "I64Sub",
+      "feature": "mvp",
+      "wat": "i64.sub"
+    },
+    {
+      "variant": "I64Mul",
+      "feature": "mvp",
+      "wat": "i64.mul"
+    },
+    {
+      "variant": "I64DivS",
+      "feature": "mvp",
+      "wat": "i64.div_s"
+    },
+    {
+      "variant": "I64DivU",
+      "feature": "mvp",
+      "wat": "i64.div_u"
+    },
+    {
+      "variant": "I64RemS",
+      "feature": "mvp",
+      "wat": "i64.rem_s"
+    },
+    {
+      "variant": "I64RemU",
+      "feature": "mvp",
+      "wat": "i64.rem_u"
+    },
+    {
+      "variant": "I64And",
+      "feature": "mvp",
+      "wat": "i64.and"
+    },
+    {
+      "variant": "I64Or",
+      "feature": "mvp",
+      "wat": "i64.or"
+    },
+    {
+      "variant": "I64Xor",
+      "feature": "mvp",
+      "wat": "i64.xor"
+    },
+    {
+      "variant": "I64Shl",
+      "feature": "mvp",
+      "wat": "i64.shl"
+    },
+    {
+      "variant": "I64ShrS",
+      "feature": "mvp",
+      "wat": "i64.shr_s"
+    },
+    {
+      "variant": "I64ShrU",
+      "feature": "mvp",
+      "wat": "i64.shr_u"
+    },
+    {
+      "variant": "I64Rotl",
+      "feature": "mvp",
+      "wat": "i64.rotl"
+    },
+    {
+      "variant": "I64Rotr",
+      "feature": "mvp",
+      "wat": "i64.rotr"
+    },
+    {
+      "variant": "F32Abs",
+      "feature": "mvp",
+      "wat": "f32.abs"
+    },
+    {
+      "variant": "F32Neg",
+      "feature": "mvp",
+      "wat": "f32.neg"
+    },
+    {
+      "variant": "F32Ceil",
+      "feature": "mvp",
+      "wat": "f32.ceil"
+    },
+    {
+      "variant": "F32Floor",
+      "feature": "mvp",
+      "wat": "f32.floor"
+    },
+    {
+      "variant": "F32Trunc",
+      "feature": "mvp",
+      "wat": "f32.trunc"
+    },
+    {
+      "variant": "F32Nearest",
+      "feature": "mvp",
+      "wat": "f32.nearest"
+    },
+    {
+      "variant": "F32Sqrt",
+      "feature": "mvp",
+      "wat": "f32.sqrt"
+    },
+    {
+      "variant": "F32Add",
+      "feature": "mvp",
+      "wat": "f32.add"
+    },
+    {
+      "variant": "F32Sub",
+      "feature": "mvp",
+      "wat": "f32.sub"
+    },
+    {
+      "variant": "F32Mul",
+      "feature": "mvp",
+      "wat": "f32.mul"
+    },
+    {
+      "variant": "F32Div",
+      "feature": "mvp",
+      "wat": "f32.div"
+    },
+    {
+      "variant": "F32Min",
+      "feature": "mvp",
+      "wat": "f32.min"
+    },
+    {
+      "variant": "F32Max",
+      "feature": "mvp",
+      "wat": "f32.max"
+    },
+    {
+      "variant": "F32Copysign",
+      "feature": "mvp",
+      "wat": "f32.copysign"
+    },
+    {
+      "variant": "F64Abs",
+      "feature": "mvp",
+      "wat": "f64.abs"
+    },
+    {
+      "variant": "F64Neg",
+      "feature": "mvp",
+      "wat": "f64.neg"
+    },
+    {
+      "variant": "F64Ceil",
+      "feature": "mvp",
+      "wat": "f64.ceil"
+    },
+    {
+      "variant": "F64Floor",
+      "feature": "mvp",
+      "wat": "f64.floor"
+    },
+    {
+      "variant": "F64Trunc",
+      "feature": "mvp",
+      "wat": "f64.trunc"
+    },
+    {
+      "variant": "F64Nearest",
+      "feature": "mvp",
+      "wat": "f64.nearest"
+    },
+    {
+      "variant": "F64Sqrt",
+      "feature": "mvp",
+      "wat": "f64.sqrt"
+    },
+    {
+      "variant": "F64Add",
+      "feature": "mvp",
+      "wat": "f64.add"
+    },
+    {
+      "variant": "F64Sub",
+      "feature": "mvp",
+      "wat": "f64.sub"
+    },
+    {
+      "variant": "F64Mul",
+      "feature": "mvp",
+      "wat": "f64.mul"
+    },
+    {
+      "variant": "F64Div",
+      "feature": "mvp",
+      "wat": "f64.div"
+    },
+    {
+      "variant": "F64Min",
+      "feature": "mvp",
+      "wat": "f64.min"
+    },
+    {
+      "variant": "F64Max",
+      "feature": "mvp",
+      "wat": "f64.max"
+    },
+    {
+      "variant": "F64Copysign",
+      "feature": "mvp",
+      "wat": "f64.copysign"
+    },
+    {
+      "variant": "I32WrapI64",
+      "feature": "mvp",
+      "wat": "i32.wrap_i64"
+    },
+    {
+      "variant": "I32TruncF32S",
+      "feature": "mvp",
+      "wat": "i32.trunc_f32_s"
+    },
+    {
+      "variant": "I32TruncF32U",
+      "feature": "mvp",
+      "wat": "i32.trunc_f32_u"
+    },
+    {
+      "variant": "I32TruncF64S",
+      "feature": "mvp",
+      "wat": "i32.trunc_f64_s"
+    },
+    {
+      "variant": "I32TruncF64U",
+      "feature": "mvp",
+      "wat": "i32.trunc_f64_u"
+    },
+    {
+      "variant": "I64ExtendI32S",
+      "feature": "mvp",
+      "wat": "i64.extend_i32_s"
+    },
+    {
+      "variant": "I64ExtendI32U",
+      "feature": "mvp",
+      "wat": "i64.extend_i32_u"
+    },
+    {
+      "variant": "I64TruncF32S",
+      "feature": "mvp",
+      "wat": "i64.trunc_f32_s"
+    },
+    {
+      "variant": "I64TruncF32U",
+      "feature": "mvp",
+      "wat": "i64.trunc_f32_u"
+    },
+    {
+      "variant": "I64TruncF64S",
+      "feature": "mvp",
+      "wat": "i64.trunc_f64_s"
+    },
+    {
+      "variant": "I64TruncF64U",
+      "feature": "mvp",
+      "wat": "i64.trunc_f64_u"
+    },
+    {
+      "variant": "F32ConvertI32S",
+      "feature": "mvp",
+      "wat": "f32.convert_i32_s"
+    },
+    {
+      "variant": "F32ConvertI32U",
+      "feature": "mvp",
+      "wat": "f32.convert_i32_u"
+    },
+    {
+      "variant": "F32ConvertI64S",
+      "feature": "mvp",
+      "wat": "f32.convert_i64_s"
+    },
+    {
+      "variant": "F32ConvertI64U",
+      "feature": "mvp",
+      "wat": "f32.convert_i64_u"
+    },
+    {
+      "variant": "F32DemoteF64",
+      "feature": "mvp",
+      "wat": "f32.demote_f64"
+    },
+    {
+      "variant": "F64ConvertI32S",
+      "feature": "mvp",
+      "wat": "f64.convert_i32_s"
+    },
+    {
+      "variant": "F64ConvertI32U",
+      "feature": "mvp",
+      "wat": "f64.convert_i32_u"
+    },
+    {
+      "variant": "F64ConvertI64S",
+      "feature": "mvp",
+      "wat": "f64.convert_i64_s"
+    },
+    {
+      "variant": "F64ConvertI64U",
+      "feature": "mvp",
+      "wat": "f64.convert_i64_u"
+    },
+    {
+      "variant": "F64PromoteF32",
+      "feature": "mvp",
+      "wat": "f64.promote_f32"
+    },
+    {
+      "variant": "I32ReinterpretF32",
+      "feature": "mvp",
+      "wat": "i32.reinterpret_f32"
+    },
+    {
+      "variant": "I64ReinterpretF64",
+      "feature": "mvp",
+      "wat": "i64.reinterpret_f64"
+    },
+    {
+      "variant": "F32ReinterpretI32",
+      "feature": "mvp",
+      "wat": "f32.reinterpret_i32"
+    },
+    {
+      "variant": "F64ReinterpretI64",
+      "feature": "mvp",
+      "wat": "f64.reinterpret_i64"
+    },
+    {
+      "variant": "I32Extend8S",
+      "feature": "sign_extension",
+      "wat": "i32.extend8_s"
+    },
+    {
+      "variant": "I32Extend16S",
+      "feature": "sign_extension",
+      "wat": "i32.extend16_s"
+    },
+    {
+      "variant": "I64Extend8S",
+      "feature": "sign_extension",
+      "wat": "i64.extend8_s"
+    },
+    {
+      "variant": "I64Extend16S",
+      "feature": "sign_extension",
+      "wat": "i64.extend16_s"
+    },
+    {
+      "variant": "I64Extend32S",
+      "feature": "sign_extension",
+      "wat": "i64.extend32_s"
+    },
+    {
+      "variant": "RefEq",
+      "feature": "gc",
+      "wat": "ref.eq"
+    },
+    {
+      "variant": "StructNew",
+      "feature": "gc",
+      "wat": "struct.new"
+    },
+    {
+      "variant": "StructNewDefault",
+      "feature": "gc",
+      "wat": "struct.new_default"
+    },
+    {
+      "variant": "StructGet",
+      "feature": "gc",
+      "wat": "struct.get"
+    },
+    {
+      "variant": "StructGetS",
+      "feature": "gc",
+      "wat": "struct.get_s"
+    },
+    {
+      "variant": "StructGetU",
+      "feature": "gc",
+      "wat": "struct.get_u"
+    },
+    {
+      "variant": "StructSet",
+      "feature": "gc",
+      "wat": "struct.set"
+    },
+    {
+      "variant": "ArrayNew",
+      "feature": "gc",
+      "wat": "array.new"
+    },
+    {
+      "variant": "ArrayNewDefault",
+      "feature": "gc",
+      "wat": "array.new_default"
+    },
+    {
+      "variant": "ArrayNewFixed",
+      "feature": "gc",
+      "wat": "array.new_fixed"
+    },
+    {
+      "variant": "ArrayNewData",
+      "feature": "gc",
+      "wat": "array.new_data"
+    },
+    {
+      "variant": "ArrayNewElem",
+      "feature": "gc",
+      "wat": "array.new_elem"
+    },
+    {
+      "variant": "ArrayGet",
+      "feature": "gc",
+      "wat": "array.get"
+    },
+    {
+      "variant": "ArrayGetS",
+      "feature": "gc",
+      "wat": "array.get_s"
+    },
+    {
+      "variant": "ArrayGetU",
+      "feature": "gc",
+      "wat": "array.get_u"
+    },
+    {
+      "variant": "ArraySet",
+      "feature": "gc",
+      "wat": "array.set"
+    },
+    {
+      "variant": "ArrayLen",
+      "feature": "gc",
+      "wat": "array.len"
+    },
+    {
+      "variant": "ArrayFill",
+      "feature": "gc",
+      "wat": "array.fill"
+    },
+    {
+      "variant": "ArrayCopy",
+      "feature": "gc",
+      "wat": "array.copy"
+    },
+    {
+      "variant": "ArrayInitData",
+      "feature": "gc",
+      "wat": "array.init_data"
+    },
+    {
+      "variant": "ArrayInitElem",
+      "feature": "gc",
+      "wat": "array.init_elem"
+    },
+    {
+      "variant": "RefTestNonNull",
+      "feature": "gc",
+      "wat": "ref.test"
+    },
+    {
+      "variant": "RefTestNullable",
+      "feature": "gc",
+      "wat": "ref.test"
+    },
+    {
+      "variant": "RefCastNonNull",
+      "feature": "gc",
+      "wat": "ref.cast"
+    },
+    {
+      "variant": "RefCastNullable",
+      "feature": "gc",
+      "wat": "ref.cast"
+    },
+    {
+      "variant": "AnyConvertExtern",
+      "feature": "gc",
+      "wat": "any.convert_extern"
+    },
+    {
+      "variant": "ExternConvertAny",
+      "feature": "gc",
+      "wat": "extern.convert_any"
+    },
+    {
+      "variant": "RefI31",
+      "feature": "gc",
+      "wat": "ref.i31"
+    },
+    {
+      "variant": "I31GetS",
+      "feature": "gc",
+      "wat": "i31.get_s"
+    },
+    {
+      "variant": "I31GetU",
+      "feature": "gc",
+      "wat": "i31.get_u"
+    },
+    {
+      "variant": "I32TruncSatF32S",
+      "feature": "saturating_float_to_int",
+      "wat": "i32.trunc_sat_f32_s"
+    },
+    {
+      "variant": "I32TruncSatF32U",
+      "feature": "saturating_float_to_int",
+      "wat": "i32.trunc_sat_f32_u"
+    },
+    {
+      "variant": "I32TruncSatF64S",
+      "feature": "saturating_float_to_int",
+      "wat": "i32.trunc_sat_f64_s"
+    },
+    {
+      "variant": "I32TruncSatF64U",
+      "feature": "saturating_float_to_int",
+      "wat": "i32.trunc_sat_f64_u"
+    },
+    {
+      "variant": "I64TruncSatF32S",
+      "feature": "saturating_float_to_int",
+      "wat": "i64.trunc_sat_f32_s"
+    },
+    {
+      "variant": "I64TruncSatF32U",
+      "feature": "saturating_float_to_int",
+      "wat": "i64.trunc_sat_f32_u"
+    },
+    {
+      "variant": "I64TruncSatF64S",
+      "feature": "saturating_float_to_int",
+      "wat": "i64.trunc_sat_f64_s"
+    },
+    {
+      "variant": "I64TruncSatF64U",
+      "feature": "saturating_float_to_int",
+      "wat": "i64.trunc_sat_f64_u"
+    },
+    {
+      "variant": "MemoryInit",
+      "feature": "bulk_memory",
+      "wat": "memory.init"
+    },
+    {
+      "variant": "DataDrop",
+      "feature": "bulk_memory",
+      "wat": "data.drop"
+    },
+    {
+      "variant": "MemoryCopy",
+      "feature": "bulk_memory",
+      "wat": "memory.copy"
+    },
+    {
+      "variant": "MemoryFill",
+      "feature": "bulk_memory",
+      "wat": "memory.fill"
+    },
+    {
+      "variant": "TableInit",
+      "feature": "bulk_memory",
+      "wat": "table.init"
+    },
+    {
+      "variant": "ElemDrop",
+      "feature": "bulk_memory",
+      "wat": "elem.drop"
+    },
+    {
+      "variant": "TableCopy",
+      "feature": "bulk_memory",
+      "wat": "table.copy"
+    },
+    {
+      "variant": "TypedSelect",
+      "feature": "reference_types",
+      "wat": "select"
+    },
+    {
+      "variant": "RefNull",
+      "feature": "reference_types",
+      "wat": "ref.null"
+    },
+    {
+      "variant": "RefIsNull",
+      "feature": "reference_types",
+      "wat": "ref.is_null"
+    },
+    {
+      "variant": "RefFunc",
+      "feature": "reference_types",
+      "wat": "ref.func"
+    },
+    {
+      "variant": "TableFill",
+      "feature": "reference_types",
+      "wat": "table.fill"
+    },
+    {
+      "variant": "TableGet",
+      "feature": "reference_types",
+      "wat": "table.get"
+    },
+    {
+      "variant": "TableSet",
+      "feature": "reference_types",
+      "wat": "table.set"
+    },
+    {
+      "variant": "TableGrow",
+      "feature": "reference_types",
+      "wat": "table.grow"
+    },
+    {
+      "variant": "TableSize",
+      "feature": "reference_types",
+      "wat": "table.size"
+    },
+    {
+      "variant": "ReturnCall",
+      "feature": "tail_call",
+      "wat": "return_call"
+    },
+    {
+      "variant": "ReturnCallIndirect",
+      "feature": "tail_call",
+      "wat": "return_call_indirect"
+    },
+    {
+      "variant": "MemoryAtomicNotify",
+      "feature": "threads",
+      "wat": "memory.atomic.notify"
+    },
+    {
+      "variant": "MemoryAtomicWait32",
+      "feature": "threads",
+      "wat": "memory.atomic.wait32"
+    },
+    {
+      "variant": "MemoryAtomicWait64",
+      "feature": "threads",
+      "wat": "memory.atomic.wait64"
+    },
+    {
+      "variant": "AtomicFence",
+      "feature": "threads",
+      "wat": "atomic.fence"
+    },
+    {
+      "variant": "I32AtomicLoad",
+      "feature": "threads",
+      "wat": "i32.atomic.load"
+    },
+    {
+      "variant": "I64AtomicLoad",
+      "feature": "threads",
+      "wat": "i64.atomic.load"
+    },
+    {
+      "variant": "I32AtomicLoad8U",
+      "feature": "threads",
+      "wat": "i32.atomic.load8_u"
+    },
+    {
+      "variant": "I32AtomicLoad16U",
+      "feature": "threads",
+      "wat": "i32.atomic.load16_u"
+    },
+    {
+      "variant": "I64AtomicLoad8U",
+      "feature": "threads",
+      "wat": "i64.atomic.load8_u"
+    },
+    {
+      "variant": "I64AtomicLoad16U",
+      "feature": "threads",
+      "wat": "i64.atomic.load16_u"
+    },
+    {
+      "variant": "I64AtomicLoad32U",
+      "feature": "threads",
+      "wat": "i64.atomic.load32_u"
+    },
+    {
+      "variant": "I32AtomicStore",
+      "feature": "threads",
+      "wat": "i32.atomic.store"
+    },
+    {
+      "variant": "I64AtomicStore",
+      "feature": "threads",
+      "wat": "i64.atomic.store"
+    },
+    {
+      "variant": "I32AtomicStore8",
+      "feature": "threads",
+      "wat": "i32.atomic.store8"
+    },
+    {
+      "variant": "I32AtomicStore16",
+      "feature": "threads",
+      "wat": "i32.atomic.store16"
+    },
+    {
+      "variant": "I64AtomicStore8",
+      "feature": "threads",
+      "wat": "i64.atomic.store8"
+    },
+    {
+      "variant": "I64AtomicStore16",
+      "feature": "threads",
+      "wat": "i64.atomic.store16"
+    },
+    {
+      "variant": "I64AtomicStore32",
+      "feature": "threads",
+      "wat": "i64.atomic.store32"
+    },
+    {
+      "variant": "I32AtomicRmwAdd",
+      "feature": "threads",
+      "wat": "i32.atomic.rmw.add"
+    },
+    {
+      "variant": "I64AtomicRmwAdd",
+      "feature": "threads",
+      "wat": "i64.atomic.rmw.add"
+    },
+    {
+      "variant": "I32AtomicRmw8AddU",
+      "feature": "threads",
+      "wat": "i32.atomic.rmw8.add_u"
+    },
+    {
+      "variant": "I32AtomicRmw16AddU",
+      "feature": "threads",
+      "wat": "i32.atomic.rmw16.add_u"
+    },
+    {
+      "variant": "I64AtomicRmw8AddU",
+      "feature": "threads",
+      "wat": "i64.atomic.rmw8.add_u"
+    },
+    {
+      "variant": "I64AtomicRmw16AddU",
+      "feature": "threads",
+      "wat": "i64.atomic.rmw16.add_u"
+    },
+    {
+      "variant": "I64AtomicRmw32AddU",
+      "feature": "threads",
+      "wat": "i64.atomic.rmw32.add_u"
+    },
+    {
+      "variant": "I32AtomicRmwSub",
+      "feature": "threads",
+      "wat": "i32.atomic.rmw.sub"
+    },
+    {
+      "variant": "I64AtomicRmwSub",
+      "feature": "threads",
+      "wat": "i64.atomic.rmw.sub"
+    },
+    {
+      "variant": "I32AtomicRmw8SubU",
+      "feature": "threads",
+      "wat": "i32.atomic.rmw8.sub_u"
+    },
+    {
+      "variant": "I32AtomicRmw16SubU",
+      "feature": "threads",
+      "wat": "i32.atomic.rmw16.sub_u"
+    },
+    {
+      "variant": "I64AtomicRmw8SubU",
+      "feature": "threads",
+      "wat": "i64.atomic.rmw8.sub_u"
+    },
+    {
+      "variant": "I64AtomicRmw16SubU",
+      "feature": "threads",
+      "wat": "i64.atomic.rmw16.sub_u"
+    },
+    {
+      "variant": "I64AtomicRmw32SubU",
+      "feature": "threads",
+      "wat": "i64.atomic.rmw32.sub_u"
+    },
+    {
+      "variant": "I32AtomicRmwAnd",
+      "feature": "threads",
+      "wat": "i32.atomic.rmw.and"
+    },
+    {
+      "variant": "I64AtomicRmwAnd",
+      "feature": "threads",
+      "wat": "i64.atomic.rmw.and"
+    },
+    {
+      "variant": "I32AtomicRmw8AndU",
+      "feature": "threads",
+      "wat": "i32.atomic.rmw8.and_u"
+    },
+    {
+      "variant": "I32AtomicRmw16AndU",
+      "feature": "threads",
+      "wat": "i32.atomic.rmw16.and_u"
+    },
+    {
+      "variant": "I64AtomicRmw8AndU",
+      "feature": "threads",
+      "wat": "i64.atomic.rmw8.and_u"
+    },
+    {
+      "variant": "I64AtomicRmw16AndU",
+      "feature": "threads",
+      "wat": "i64.atomic.rmw16.and_u"
+    },
+    {
+      "variant": "I64AtomicRmw32AndU",
+      "feature": "threads",
+      "wat": "i64.atomic.rmw32.and_u"
+    },
+    {
+      "variant": "I32AtomicRmwOr",
+      "feature": "threads",
+      "wat": "i32.atomic.rmw.or"
+    },
+    {
+      "variant": "I64AtomicRmwOr",
+      "feature": "threads",
+      "wat": "i64.atomic.rmw.or"
+    },
+    {
+      "variant": "I32AtomicRmw8OrU",
+      "feature": "threads",
+      "wat": "i32.atomic.rmw8.or_u"
+    },
+    {
+      "variant": "I32AtomicRmw16OrU",
+      "feature": "threads",
+      "wat": "i32.atomic.rmw16.or_u"
+    },
+    {
+      "variant": "I64AtomicRmw8OrU",
+      "feature": "threads",
+      "wat": "i64.atomic.rmw8.or_u"
+    },
+    {
+      "variant": "I64AtomicRmw16OrU",
+      "feature": "threads",
+      "wat": "i64.atomic.rmw16.or_u"
+    },
+    {
+      "variant": "I64AtomicRmw32OrU",
+      "feature": "threads",
+      "wat": "i64.atomic.rmw32.or_u"
+    },
+    {
+      "variant": "I32AtomicRmwXor",
+      "feature": "threads",
+      "wat": "i32.atomic.rmw.xor"
+    },
+    {
+      "variant": "I64AtomicRmwXor",
+      "feature": "threads",
+      "wat": "i64.atomic.rmw.xor"
+    },
+    {
+      "variant": "I32AtomicRmw8XorU",
+      "feature": "threads",
+      "wat": "i32.atomic.rmw8.xor_u"
+    },
+    {
+      "variant": "I32AtomicRmw16XorU",
+      "feature": "threads",
+      "wat": "i32.atomic.rmw16.xor_u"
+    },
+    {
+      "variant": "I64AtomicRmw8XorU",
+      "feature": "threads",
+      "wat": "i64.atomic.rmw8.xor_u"
+    },
+    {
+      "variant": "I64AtomicRmw16XorU",
+      "feature": "threads",
+      "wat": "i64.atomic.rmw16.xor_u"
+    },
+    {
+      "variant": "I64AtomicRmw32XorU",
+      "feature": "threads",
+      "wat": "i64.atomic.rmw32.xor_u"
+    },
+    {
+      "variant": "I32AtomicRmwXchg",
+      "feature": "threads",
+      "wat": "i32.atomic.rmw.xchg"
+    },
+    {
+      "variant": "I64AtomicRmwXchg",
+      "feature": "threads",
+      "wat": "i64.atomic.rmw.xchg"
+    },
+    {
+      "variant": "I32AtomicRmw8XchgU",
+      "feature": "threads",
+      "wat": "i32.atomic.rmw8.xchg_u"
+    },
+    {
+      "variant": "I32AtomicRmw16XchgU",
+      "feature": "threads",
+      "wat": "i32.atomic.rmw16.xchg_u"
+    },
+    {
+      "variant": "I64AtomicRmw8XchgU",
+      "feature": "threads",
+      "wat": "i64.atomic.rmw8.xchg_u"
+    },
+    {
+      "variant": "I64AtomicRmw16XchgU",
+      "feature": "threads",
+      "wat": "i64.atomic.rmw16.xchg_u"
+    },
+    {
+      "variant": "I64AtomicRmw32XchgU",
+      "feature": "threads",
+      "wat": "i64.atomic.rmw32.xchg_u"
+    },
+    {
+      "variant": "I32AtomicRmwCmpxchg",
+      "feature": "threads",
+      "wat": "i32.atomic.rmw.cmpxchg"
+    },
+    {
+      "variant": "I64AtomicRmwCmpxchg",
+      "feature": "threads",
+      "wat": "i64.atomic.rmw.cmpxchg"
+    },
+    {
+      "variant": "I32AtomicRmw8CmpxchgU",
+      "feature": "threads",
+      "wat": "i32.atomic.rmw8.cmpxchg_u"
+    },
+    {
+      "variant": "I32AtomicRmw16CmpxchgU",
+      "feature": "threads",
+      "wat": "i32.atomic.rmw16.cmpxchg_u"
+    },
+    {
+      "variant": "I64AtomicRmw8CmpxchgU",
+      "feature": "threads",
+      "wat": "i64.atomic.rmw8.cmpxchg_u"
+    },
+    {
+      "variant": "I64AtomicRmw16CmpxchgU",
+      "feature": "threads",
+      "wat": "i64.atomic.rmw16.cmpxchg_u"
+    },
+    {
+      "variant": "I64AtomicRmw32CmpxchgU",
+      "feature": "threads",
+      "wat": "i64.atomic.rmw32.cmpxchg_u"
+    },
+    {
+      "variant": "V128Load",
+      "feature": "simd",
+      "wat": "v128.load"
+    },
+    {
+      "variant": "V128Load8x8S",
+      "feature": "simd",
+      "wat": "v128.load8x8_s"
+    },
+    {
+      "variant": "V128Load8x8U",
+      "feature": "simd",
+      "wat": "v128.load8x8_u"
+    },
+    {
+      "variant": "V128Load16x4S",
+      "feature": "simd",
+      "wat": "v128.load16x4_s"
+    },
+    {
+      "variant": "V128Load16x4U",
+      "feature": "simd",
+      "wat": "v128.load16x4_u"
+    },
+    {
+      "variant": "V128Load32x2S",
+      "feature": "simd",
+      "wat": "v128.load32x2_s"
+    },
+    {
+      "variant": "V128Load32x2U",
+      "feature": "simd",
+      "wat": "v128.load32x2_u"
+    },
+    {
+      "variant": "V128Load8Splat",
+      "feature": "simd",
+      "wat": "v128.load8_splat"
+    },
+    {
+      "variant": "V128Load16Splat",
+      "feature": "simd",
+      "wat": "v128.load16_splat"
+    },
+    {
+      "variant": "V128Load32Splat",
+      "feature": "simd",
+      "wat": "v128.load32_splat"
+    },
+    {
+      "variant": "V128Load64Splat",
+      "feature": "simd",
+      "wat": "v128.load64_splat"
+    },
+    {
+      "variant": "V128Load32Zero",
+      "feature": "simd",
+      "wat": "v128.load32_zero"
+    },
+    {
+      "variant": "V128Load64Zero",
+      "feature": "simd",
+      "wat": "v128.load64_zero"
+    },
+    {
+      "variant": "V128Store",
+      "feature": "simd",
+      "wat": "v128.store"
+    },
+    {
+      "variant": "V128Load8Lane",
+      "feature": "simd",
+      "wat": "v128.load8_lane"
+    },
+    {
+      "variant": "V128Load16Lane",
+      "feature": "simd",
+      "wat": "v128.load16_lane"
+    },
+    {
+      "variant": "V128Load32Lane",
+      "feature": "simd",
+      "wat": "v128.load32_lane"
+    },
+    {
+      "variant": "V128Load64Lane",
+      "feature": "simd",
+      "wat": "v128.load64_lane"
+    },
+    {
+      "variant": "V128Store8Lane",
+      "feature": "simd",
+      "wat": "v128.store8_lane"
+    },
+    {
+      "variant": "V128Store16Lane",
+      "feature": "simd",
+      "wat": "v128.store16_lane"
+    },
+    {
+      "variant": "V128Store32Lane",
+      "feature": "simd",
+      "wat": "v128.store32_lane"
+    },
+    {
+      "variant": "V128Store64Lane",
+      "feature": "simd",
+      "wat": "v128.store64_lane"
+    },
+    {
+      "variant": "V128Const",
+      "feature": "simd",
+      "wat": "v128.const"
+    },
+    {
+      "variant": "I8x16Shuffle",
+      "feature": "simd",
+      "wat": "i8x16.shuffle"
+    },
+    {
+      "variant": "I8x16ExtractLaneS",
+      "feature": "simd",
+      "wat": "i8x16.extract_lane_s"
+    },
+    {
+      "variant": "I8x16ExtractLaneU",
+      "feature": "simd",
+      "wat": "i8x16.extract_lane_u"
+    },
+    {
+      "variant": "I8x16ReplaceLane",
+      "feature": "simd",
+      "wat": "i8x16.replace_lane"
+    },
+    {
+      "variant": "I16x8ExtractLaneS",
+      "feature": "simd",
+      "wat": "i16x8.extract_lane_s"
+    },
+    {
+      "variant": "I16x8ExtractLaneU",
+      "feature": "simd",
+      "wat": "i16x8.extract_lane_u"
+    },
+    {
+      "variant": "I16x8ReplaceLane",
+      "feature": "simd",
+      "wat": "i16x8.replace_lane"
+    },
+    {
+      "variant": "I32x4ExtractLane",
+      "feature": "simd",
+      "wat": "i32x4.extract_lane"
+    },
+    {
+      "variant": "I32x4ReplaceLane",
+      "feature": "simd",
+      "wat": "i32x4.replace_lane"
+    },
+    {
+      "variant": "I64x2ExtractLane",
+      "feature": "simd",
+      "wat": "i64x2.extract_lane"
+    },
+    {
+      "variant": "I64x2ReplaceLane",
+      "feature": "simd",
+      "wat": "i64x2.replace_lane"
+    },
+    {
+      "variant": "F32x4ExtractLane",
+      "feature": "simd",
+      "wat": "f32x4.extract_lane"
+    },
+    {
+      "variant": "F32x4ReplaceLane",
+      "feature": "simd",
+      "wat": "f32x4.replace_lane"
+    },
+    {
+      "variant": "F64x2ExtractLane",
+      "feature": "simd",
+      "wat": "f64x2.extract_lane"
+    },
+    {
+      "variant": "F64x2ReplaceLane",
+      "feature": "simd",
+      "wat": "f64x2.replace_lane"
+    },
+    {
+      "variant": "I8x16Swizzle",
+      "feature": "simd",
+      "wat": "i8x16.swizzle"
+    },
+    {
+      "variant": "I8x16Splat",
+      "feature": "simd",
+      "wat": "i8x16.splat"
+    },
+    {
+      "variant": "I16x8Splat",
+      "feature": "simd",
+      "wat": "i16x8.splat"
+    },
+    {
+      "variant": "I32x4Splat",
+      "feature": "simd",
+      "wat": "i32x4.splat"
+    },
+    {
+      "variant": "I64x2Splat",
+      "feature": "simd",
+      "wat": "i64x2.splat"
+    },
+    {
+      "variant": "F32x4Splat",
+      "feature": "simd",
+      "wat": "f32x4.splat"
+    },
+    {
+      "variant": "F64x2Splat",
+      "feature": "simd",
+      "wat": "f64x2.splat"
+    },
+    {
+      "variant": "I8x16Eq",
+      "feature": "simd",
+      "wat": "i8x16.eq"
+    },
+    {
+      "variant": "I8x16Ne",
+      "feature": "simd",
+      "wat": "i8x16.ne"
+    },
+    {
+      "variant": "I8x16LtS",
+      "feature": "simd",
+      "wat": "i8x16.lt_s"
+    },
+    {
+      "variant": "I8x16LtU",
+      "feature": "simd",
+      "wat": "i8x16.lt_u"
+    },
+    {
+      "variant": "I8x16GtS",
+      "feature": "simd",
+      "wat": "i8x16.gt_s"
+    },
+    {
+      "variant": "I8x16GtU",
+      "feature": "simd",
+      "wat": "i8x16.gt_u"
+    },
+    {
+      "variant": "I8x16LeS",
+      "feature": "simd",
+      "wat": "i8x16.le_s"
+    },
+    {
+      "variant": "I8x16LeU",
+      "feature": "simd",
+      "wat": "i8x16.le_u"
+    },
+    {
+      "variant": "I8x16GeS",
+      "feature": "simd",
+      "wat": "i8x16.ge_s"
+    },
+    {
+      "variant": "I8x16GeU",
+      "feature": "simd",
+      "wat": "i8x16.ge_u"
+    },
+    {
+      "variant": "I16x8Eq",
+      "feature": "simd",
+      "wat": "i16x8.eq"
+    },
+    {
+      "variant": "I16x8Ne",
+      "feature": "simd",
+      "wat": "i16x8.ne"
+    },
+    {
+      "variant": "I16x8LtS",
+      "feature": "simd",
+      "wat": "i16x8.lt_s"
+    },
+    {
+      "variant": "I16x8LtU",
+      "feature": "simd",
+      "wat": "i16x8.lt_u"
+    },
+    {
+      "variant": "I16x8GtS",
+      "feature": "simd",
+      "wat": "i16x8.gt_s"
+    },
+    {
+      "variant": "I16x8GtU",
+      "feature": "simd",
+      "wat": "i16x8.gt_u"
+    },
+    {
+      "variant": "I16x8LeS",
+      "feature": "simd",
+      "wat": "i16x8.le_s"
+    },
+    {
+      "variant": "I16x8LeU",
+      "feature": "simd",
+      "wat": "i16x8.le_u"
+    },
+    {
+      "variant": "I16x8GeS",
+      "feature": "simd",
+      "wat": "i16x8.ge_s"
+    },
+    {
+      "variant": "I16x8GeU",
+      "feature": "simd",
+      "wat": "i16x8.ge_u"
+    },
+    {
+      "variant": "I32x4Eq",
+      "feature": "simd",
+      "wat": "i32x4.eq"
+    },
+    {
+      "variant": "I32x4Ne",
+      "feature": "simd",
+      "wat": "i32x4.ne"
+    },
+    {
+      "variant": "I32x4LtS",
+      "feature": "simd",
+      "wat": "i32x4.lt_s"
+    },
+    {
+      "variant": "I32x4LtU",
+      "feature": "simd",
+      "wat": "i32x4.lt_u"
+    },
+    {
+      "variant": "I32x4GtS",
+      "feature": "simd",
+      "wat": "i32x4.gt_s"
+    },
+    {
+      "variant": "I32x4GtU",
+      "feature": "simd",
+      "wat": "i32x4.gt_u"
+    },
+    {
+      "variant": "I32x4LeS",
+      "feature": "simd",
+      "wat": "i32x4.le_s"
+    },
+    {
+      "variant": "I32x4LeU",
+      "feature": "simd",
+      "wat": "i32x4.le_u"
+    },
+    {
+      "variant": "I32x4GeS",
+      "feature": "simd",
+      "wat": "i32x4.ge_s"
+    },
+    {
+      "variant": "I32x4GeU",
+      "feature": "simd",
+      "wat": "i32x4.ge_u"
+    },
+    {
+      "variant": "I64x2Eq",
+      "feature": "simd",
+      "wat": "i64x2.eq"
+    },
+    {
+      "variant": "I64x2Ne",
+      "feature": "simd",
+      "wat": "i64x2.ne"
+    },
+    {
+      "variant": "I64x2LtS",
+      "feature": "simd",
+      "wat": "i64x2.lt_s"
+    },
+    {
+      "variant": "I64x2GtS",
+      "feature": "simd",
+      "wat": "i64x2.gt_s"
+    },
+    {
+      "variant": "I64x2LeS",
+      "feature": "simd",
+      "wat": "i64x2.le_s"
+    },
+    {
+      "variant": "I64x2GeS",
+      "feature": "simd",
+      "wat": "i64x2.ge_s"
+    },
+    {
+      "variant": "F32x4Eq",
+      "feature": "simd",
+      "wat": "f32x4.eq"
+    },
+    {
+      "variant": "F32x4Ne",
+      "feature": "simd",
+      "wat": "f32x4.ne"
+    },
+    {
+      "variant": "F32x4Lt",
+      "feature": "simd",
+      "wat": "f32x4.lt"
+    },
+    {
+      "variant": "F32x4Gt",
+      "feature": "simd",
+      "wat": "f32x4.gt"
+    },
+    {
+      "variant": "F32x4Le",
+      "feature": "simd",
+      "wat": "f32x4.le"
+    },
+    {
+      "variant": "F32x4Ge",
+      "feature": "simd",
+      "wat": "f32x4.ge"
+    },
+    {
+      "variant": "F64x2Eq",
+      "feature": "simd",
+      "wat": "f64x2.eq"
+    },
+    {
+      "variant": "F64x2Ne",
+      "feature": "simd",
+      "wat": "f64x2.ne"
+    },
+    {
+      "variant": "F64x2Lt",
+      "feature": "simd",
+      "wat": "f64x2.lt"
+    },
+    {
+      "variant": "F64x2Gt",
+      "feature": "simd",
+      "wat": "f64x2.gt"
+    },
+    {
+      "variant": "F64x2Le",
+      "feature": "simd",
+      "wat": "f64x2.le"
+    },
+    {
+      "variant": "F64x2Ge",
+      "feature": "simd",
+      "wat": "f64x2.ge"
+    },
+    {
+      "variant": "V128Not",
+      "feature": "simd",
+      "wat": "v128.not"
+    },
+    {
+      "variant": "V128And",
+      "feature": "simd",
+      "wat": "v128.and"
+    },
+    {
+      "variant": "V128AndNot",
+      "feature": "simd",
+      "wat": "v128.andnot"
+    },
+    {
+      "variant": "V128Or",
+      "feature": "simd",
+      "wat": "v128.or"
+    },
+    {
+      "variant": "V128Xor",
+      "feature": "simd",
+      "wat": "v128.xor"
+    },
+    {
+      "variant": "V128Bitselect",
+      "feature": "simd",
+      "wat": "v128.bitselect"
+    },
+    {
+      "variant": "V128AnyTrue",
+      "feature": "simd",
+      "wat": "v128.any_true"
+    },
+    {
+      "variant": "I8x16Abs",
+      "feature": "simd",
+      "wat": "i8x16.abs"
+    },
+    {
+      "variant": "I8x16Neg",
+      "feature": "simd",
+      "wat": "i8x16.neg"
+    },
+    {
+      "variant": "I8x16Popcnt",
+      "feature": "simd",
+      "wat": "i8x16.popcnt"
+    },
+    {
+      "variant": "I8x16AllTrue",
+      "feature": "simd",
+      "wat": "i8x16.all_true"
+    },
+    {
+      "variant": "I8x16Bitmask",
+      "feature": "simd",
+      "wat": "i8x16.bitmask"
+    },
+    {
+      "variant": "I8x16NarrowI16x8S",
+      "feature": "simd",
+      "wat": "i8x16.narrow_i16x8_s"
+    },
+    {
+      "variant": "I8x16NarrowI16x8U",
+      "feature": "simd",
+      "wat": "i8x16.narrow_i16x8_u"
+    },
+    {
+      "variant": "I8x16Shl",
+      "feature": "simd",
+      "wat": "i8x16.shl"
+    },
+    {
+      "variant": "I8x16ShrS",
+      "feature": "simd",
+      "wat": "i8x16.shr_s"
+    },
+    {
+      "variant": "I8x16ShrU",
+      "feature": "simd",
+      "wat": "i8x16.shr_u"
+    },
+    {
+      "variant": "I8x16Add",
+      "feature": "simd",
+      "wat": "i8x16.add"
+    },
+    {
+      "variant": "I8x16AddSatS",
+      "feature": "simd",
+      "wat": "i8x16.add_sat_s"
+    },
+    {
+      "variant": "I8x16AddSatU",
+      "feature": "simd",
+      "wat": "i8x16.add_sat_u"
+    },
+    {
+      "variant": "I8x16Sub",
+      "feature": "simd",
+      "wat": "i8x16.sub"
+    },
+    {
+      "variant": "I8x16SubSatS",
+      "feature": "simd",
+      "wat": "i8x16.sub_sat_s"
+    },
+    {
+      "variant": "I8x16SubSatU",
+      "feature": "simd",
+      "wat": "i8x16.sub_sat_u"
+    },
+    {
+      "variant": "I8x16MinS",
+      "feature": "simd",
+      "wat": "i8x16.min_s"
+    },
+    {
+      "variant": "I8x16MinU",
+      "feature": "simd",
+      "wat": "i8x16.min_u"
+    },
+    {
+      "variant": "I8x16MaxS",
+      "feature": "simd",
+      "wat": "i8x16.max_s"
+    },
+    {
+      "variant": "I8x16MaxU",
+      "feature": "simd",
+      "wat": "i8x16.max_u"
+    },
+    {
+      "variant": "I8x16AvgrU",
+      "feature": "simd",
+      "wat": "i8x16.avgr_u"
+    },
+    {
+      "variant": "I16x8ExtAddPairwiseI8x16S",
+      "feature": "simd",
+      "wat": "i16x8.extadd_pairwise_i8x16_s"
+    },
+    {
+      "variant": "I16x8ExtAddPairwiseI8x16U",
+      "feature": "simd",
+      "wat": "i16x8.extadd_pairwise_i8x16_u"
+    },
+    {
+      "variant": "I16x8Abs",
+      "feature": "simd",
+      "wat": "i16x8.abs"
+    },
+    {
+      "variant": "I16x8Neg",
+      "feature": "simd",
+      "wat": "i16x8.neg"
+    },
+    {
+      "variant": "I16x8Q15MulrSatS",
+      "feature": "simd",
+      "wat": "i16x8.q15mulr_sat_s"
+    },
+    {
+      "variant": "I16x8AllTrue",
+      "feature": "simd",
+      "wat": "i16x8.all_true"
+    },
+    {
+      "variant": "I16x8Bitmask",
+      "feature": "simd",
+      "wat": "i16x8.bitmask"
+    },
+    {
+      "variant": "I16x8NarrowI32x4S",
+      "feature": "simd",
+      "wat": "i16x8.narrow_i32x4_s"
+    },
+    {
+      "variant": "I16x8NarrowI32x4U",
+      "feature": "simd",
+      "wat": "i16x8.narrow_i32x4_u"
+    },
+    {
+      "variant": "I16x8ExtendLowI8x16S",
+      "feature": "simd",
+      "wat": "i16x8.extend_low_i8x16_s"
+    },
+    {
+      "variant": "I16x8ExtendHighI8x16S",
+      "feature": "simd",
+      "wat": "i16x8.extend_high_i8x16_s"
+    },
+    {
+      "variant": "I16x8ExtendLowI8x16U",
+      "feature": "simd",
+      "wat": "i16x8.extend_low_i8x16_u"
+    },
+    {
+      "variant": "I16x8ExtendHighI8x16U",
+      "feature": "simd",
+      "wat": "i16x8.extend_high_i8x16_u"
+    },
+    {
+      "variant": "I16x8Shl",
+      "feature": "simd",
+      "wat": "i16x8.shl"
+    },
+    {
+      "variant": "I16x8ShrS",
+      "feature": "simd",
+      "wat": "i16x8.shr_s"
+    },
+    {
+      "variant": "I16x8ShrU",
+      "feature": "simd",
+      "wat": "i16x8.shr_u"
+    },
+    {
+      "variant": "I16x8Add",
+      "feature": "simd",
+      "wat": "i16x8.add"
+    },
+    {
+      "variant": "I16x8AddSatS",
+      "feature": "simd",
+      "wat": "i16x8.add_sat_s"
+    },
+    {
+      "variant": "I16x8AddSatU",
+      "feature": "simd",
+      "wat": "i16x8.add_sat_u"
+    },
+    {
+      "variant": "I16x8Sub",
+      "feature": "simd",
+      "wat": "i16x8.sub"
+    },
+    {
+      "variant": "I16x8SubSatS",
+      "feature": "simd",
+      "wat": "i16x8.sub_sat_s"
+    },
+    {
+      "variant": "I16x8SubSatU",
+      "feature": "simd",
+      "wat": "i16x8.sub_sat_u"
+    },
+    {
+      "variant": "I16x8Mul",
+      "feature": "simd",
+      "wat": "i16x8.mul"
+    },
+    {
+      "variant": "I16x8MinS",
+      "feature": "simd",
+      "wat": "i16x8.min_s"
+    },
+    {
+      "variant": "I16x8MinU",
+      "feature": "simd",
+      "wat": "i16x8.min_u"
+    },
+    {
+      "variant": "I16x8MaxS",
+      "feature": "simd",
+      "wat": "i16x8.max_s"
+    },
+    {
+      "variant": "I16x8MaxU",
+      "feature": "simd",
+      "wat": "i16x8.max_u"
+    },
+    {
+      "variant": "I16x8AvgrU",
+      "feature": "simd",
+      "wat": "i16x8.avgr_u"
+    },
+    {
+      "variant": "I16x8ExtMulLowI8x16S",
+      "feature": "simd",
+      "wat": "i16x8.extmul_low_i8x16_s"
+    },
+    {
+      "variant": "I16x8ExtMulHighI8x16S",
+      "feature": "simd",
+      "wat": "i16x8.extmul_high_i8x16_s"
+    },
+    {
+      "variant": "I16x8ExtMulLowI8x16U",
+      "feature": "simd",
+      "wat": "i16x8.extmul_low_i8x16_u"
+    },
+    {
+      "variant": "I16x8ExtMulHighI8x16U",
+      "feature": "simd",
+      "wat": "i16x8.extmul_high_i8x16_u"
+    },
+    {
+      "variant": "I32x4ExtAddPairwiseI16x8S",
+      "feature": "simd",
+      "wat": "i32x4.extadd_pairwise_i16x8_s"
+    },
+    {
+      "variant": "I32x4ExtAddPairwiseI16x8U",
+      "feature": "simd",
+      "wat": "i32x4.extadd_pairwise_i16x8_u"
+    },
+    {
+      "variant": "I32x4Abs",
+      "feature": "simd",
+      "wat": "i32x4.abs"
+    },
+    {
+      "variant": "I32x4Neg",
+      "feature": "simd",
+      "wat": "i32x4.neg"
+    },
+    {
+      "variant": "I32x4AllTrue",
+      "feature": "simd",
+      "wat": "i32x4.all_true"
+    },
+    {
+      "variant": "I32x4Bitmask",
+      "feature": "simd",
+      "wat": "i32x4.bitmask"
+    },
+    {
+      "variant": "I32x4ExtendLowI16x8S",
+      "feature": "simd",
+      "wat": "i32x4.extend_low_i16x8_s"
+    },
+    {
+      "variant": "I32x4ExtendHighI16x8S",
+      "feature": "simd",
+      "wat": "i32x4.extend_high_i16x8_s"
+    },
+    {
+      "variant": "I32x4ExtendLowI16x8U",
+      "feature": "simd",
+      "wat": "i32x4.extend_low_i16x8_u"
+    },
+    {
+      "variant": "I32x4ExtendHighI16x8U",
+      "feature": "simd",
+      "wat": "i32x4.extend_high_i16x8_u"
+    },
+    {
+      "variant": "I32x4Shl",
+      "feature": "simd",
+      "wat": "i32x4.shl"
+    },
+    {
+      "variant": "I32x4ShrS",
+      "feature": "simd",
+      "wat": "i32x4.shr_s"
+    },
+    {
+      "variant": "I32x4ShrU",
+      "feature": "simd",
+      "wat": "i32x4.shr_u"
+    },
+    {
+      "variant": "I32x4Add",
+      "feature": "simd",
+      "wat": "i32x4.add"
+    },
+    {
+      "variant": "I32x4Sub",
+      "feature": "simd",
+      "wat": "i32x4.sub"
+    },
+    {
+      "variant": "I32x4Mul",
+      "feature": "simd",
+      "wat": "i32x4.mul"
+    },
+    {
+      "variant": "I32x4MinS",
+      "feature": "simd",
+      "wat": "i32x4.min_s"
+    },
+    {
+      "variant": "I32x4MinU",
+      "feature": "simd",
+      "wat": "i32x4.min_u"
+    },
+    {
+      "variant": "I32x4MaxS",
+      "feature": "simd",
+      "wat": "i32x4.max_s"
+    },
+    {
+      "variant": "I32x4MaxU",
+      "feature": "simd",
+      "wat": "i32x4.max_u"
+    },
+    {
+      "variant": "I32x4DotI16x8S",
+      "feature": "simd",
+      "wat": "i32x4.dot_i16x8_s"
+    },
+    {
+      "variant": "I32x4ExtMulLowI16x8S",
+      "feature": "simd",
+      "wat": "i32x4.extmul_low_i16x8_s"
+    },
+    {
+      "variant": "I32x4ExtMulHighI16x8S",
+      "feature": "simd",
+      "wat": "i32x4.extmul_high_i16x8_s"
+    },
+    {
+      "variant": "I32x4ExtMulLowI16x8U",
+      "feature": "simd",
+      "wat": "i32x4.extmul_low_i16x8_u"
+    },
+    {
+      "variant": "I32x4ExtMulHighI16x8U",
+      "feature": "simd",
+      "wat": "i32x4.extmul_high_i16x8_u"
+    },
+    {
+      "variant": "I64x2Abs",
+      "feature": "simd",
+      "wat": "i64x2.abs"
+    },
+    {
+      "variant": "I64x2Neg",
+      "feature": "simd",
+      "wat": "i64x2.neg"
+    },
+    {
+      "variant": "I64x2AllTrue",
+      "feature": "simd",
+      "wat": "i64x2.all_true"
+    },
+    {
+      "variant": "I64x2Bitmask",
+      "feature": "simd",
+      "wat": "i64x2.bitmask"
+    },
+    {
+      "variant": "I64x2ExtendLowI32x4S",
+      "feature": "simd",
+      "wat": "i64x2.extend_low_i32x4_s"
+    },
+    {
+      "variant": "I64x2ExtendHighI32x4S",
+      "feature": "simd",
+      "wat": "i64x2.extend_high_i32x4_s"
+    },
+    {
+      "variant": "I64x2ExtendLowI32x4U",
+      "feature": "simd",
+      "wat": "i64x2.extend_low_i32x4_u"
+    },
+    {
+      "variant": "I64x2ExtendHighI32x4U",
+      "feature": "simd",
+      "wat": "i64x2.extend_high_i32x4_u"
+    },
+    {
+      "variant": "I64x2Shl",
+      "feature": "simd",
+      "wat": "i64x2.shl"
+    },
+    {
+      "variant": "I64x2ShrS",
+      "feature": "simd",
+      "wat": "i64x2.shr_s"
+    },
+    {
+      "variant": "I64x2ShrU",
+      "feature": "simd",
+      "wat": "i64x2.shr_u"
+    },
+    {
+      "variant": "I64x2Add",
+      "feature": "simd",
+      "wat": "i64x2.add"
+    },
+    {
+      "variant": "I64x2Sub",
+      "feature": "simd",
+      "wat": "i64x2.sub"
+    },
+    {
+      "variant": "I64x2Mul",
+      "feature": "simd",
+      "wat": "i64x2.mul"
+    },
+    {
+      "variant": "I64x2ExtMulLowI32x4S",
+      "feature": "simd",
+      "wat": "i64x2.extmul_low_i32x4_s"
+    },
+    {
+      "variant": "I64x2ExtMulHighI32x4S",
+      "feature": "simd",
+      "wat": "i64x2.extmul_high_i32x4_s"
+    },
+    {
+      "variant": "I64x2ExtMulLowI32x4U",
+      "feature": "simd",
+      "wat": "i64x2.extmul_low_i32x4_u"
+    },
+    {
+      "variant": "I64x2ExtMulHighI32x4U",
+      "feature": "simd",
+      "wat": "i64x2.extmul_high_i32x4_u"
+    },
+    {
+      "variant": "F32x4Ceil",
+      "feature": "simd",
+      "wat": "f32x4.ceil"
+    },
+    {
+      "variant": "F32x4Floor",
+      "feature": "simd",
+      "wat": "f32x4.floor"
+    },
+    {
+      "variant": "F32x4Trunc",
+      "feature": "simd",
+      "wat": "f32x4.trunc"
+    },
+    {
+      "variant": "F32x4Nearest",
+      "feature": "simd",
+      "wat": "f32x4.nearest"
+    },
+    {
+      "variant": "F32x4Abs",
+      "feature": "simd",
+      "wat": "f32x4.abs"
+    },
+    {
+      "variant": "F32x4Neg",
+      "feature": "simd",
+      "wat": "f32x4.neg"
+    },
+    {
+      "variant": "F32x4Sqrt",
+      "feature": "simd",
+      "wat": "f32x4.sqrt"
+    },
+    {
+      "variant": "F32x4Add",
+      "feature": "simd",
+      "wat": "f32x4.add"
+    },
+    {
+      "variant": "F32x4Sub",
+      "feature": "simd",
+      "wat": "f32x4.sub"
+    },
+    {
+      "variant": "F32x4Mul",
+      "feature": "simd",
+      "wat": "f32x4.mul"
+    },
+    {
+      "variant": "F32x4Div",
+      "feature": "simd",
+      "wat": "f32x4.div"
+    },
+    {
+      "variant": "F32x4Min",
+      "feature": "simd",
+      "wat": "f32x4.min"
+    },
+    {
+      "variant": "F32x4Max",
+      "feature": "simd",
+      "wat": "f32x4.max"
+    },
+    {
+      "variant": "F32x4PMin",
+      "feature": "simd",
+      "wat": "f32x4.pmin"
+    },
+    {
+      "variant": "F32x4PMax",
+      "feature": "simd",
+      "wat": "f32x4.pmax"
+    },
+    {
+      "variant": "F64x2Ceil",
+      "feature": "simd",
+      "wat": "f64x2.ceil"
+    },
+    {
+      "variant": "F64x2Floor",
+      "feature": "simd",
+      "wat": "f64x2.floor"
+    },
+    {
+      "variant": "F64x2Trunc",
+      "feature": "simd",
+      "wat": "f64x2.trunc"
+    },
+    {
+      "variant": "F64x2Nearest",
+      "feature": "simd",
+      "wat": "f64x2.nearest"
+    },
+    {
+      "variant": "F64x2Abs",
+      "feature": "simd",
+      "wat": "f64x2.abs"
+    },
+    {
+      "variant": "F64x2Neg",
+      "feature": "simd",
+      "wat": "f64x2.neg"
+    },
+    {
+      "variant": "F64x2Sqrt",
+      "feature": "simd",
+      "wat": "f64x2.sqrt"
+    },
+    {
+      "variant": "F64x2Add",
+      "feature": "simd",
+      "wat": "f64x2.add"
+    },
+    {
+      "variant": "F64x2Sub",
+      "feature": "simd",
+      "wat": "f64x2.sub"
+    },
+    {
+      "variant": "F64x2Mul",
+      "feature": "simd",
+      "wat": "f64x2.mul"
+    },
+    {
+      "variant": "F64x2Div",
+      "feature": "simd",
+      "wat": "f64x2.div"
+    },
+    {
+      "variant": "F64x2Min",
+      "feature": "simd",
+      "wat": "f64x2.min"
+    },
+    {
+      "variant": "F64x2Max",
+      "feature": "simd",
+      "wat": "f64x2.max"
+    },
+    {
+      "variant": "F64x2PMin",
+      "feature": "simd",
+      "wat": "f64x2.pmin"
+    },
+    {
+      "variant": "F64x2PMax",
+      "feature": "simd",
+      "wat": "f64x2.pmax"
+    },
+    {
+      "variant": "I32x4TruncSatF32x4S",
+      "feature": "simd",
+      "wat": "i32x4.trunc_sat_f32x4_s"
+    },
+    {
+      "variant": "I32x4TruncSatF32x4U",
+      "feature": "simd",
+      "wat": "i32x4.trunc_sat_f32x4_u"
+    },
+    {
+      "variant": "F32x4ConvertI32x4S",
+      "feature": "simd",
+      "wat": "f32x4.convert_i32x4_s"
+    },
+    {
+      "variant": "F32x4ConvertI32x4U",
+      "feature": "simd",
+      "wat": "f32x4.convert_i32x4_u"
+    },
+    {
+      "variant": "I32x4TruncSatF64x2SZero",
+      "feature": "simd",
+      "wat": "i32x4.trunc_sat_f64x2_s_zero"
+    },
+    {
+      "variant": "I32x4TruncSatF64x2UZero",
+      "feature": "simd",
+      "wat": "i32x4.trunc_sat_f64x2_u_zero"
+    },
+    {
+      "variant": "F64x2ConvertLowI32x4S",
+      "feature": "simd",
+      "wat": "f64x2.convert_low_i32x4_s"
+    },
+    {
+      "variant": "F64x2ConvertLowI32x4U",
+      "feature": "simd",
+      "wat": "f64x2.convert_low_i32x4_u"
+    },
+    {
+      "variant": "F32x4DemoteF64x2Zero",
+      "feature": "simd",
+      "wat": "f32x4.demote_f64x2_zero"
+    },
+    {
+      "variant": "F64x2PromoteLowF32x4",
+      "feature": "simd",
+      "wat": "f64x2.promote_low_f32x4"
+    },
+    {
+      "variant": "I8x16RelaxedSwizzle",
+      "feature": "relaxed_simd",
+      "wat": "i8x16.relaxed_swizzle"
+    },
+    {
+      "variant": "I32x4RelaxedTruncF32x4S",
+      "feature": "relaxed_simd",
+      "wat": "i32x4.relaxed_trunc_f32x4_s"
+    },
+    {
+      "variant": "I32x4RelaxedTruncF32x4U",
+      "feature": "relaxed_simd",
+      "wat": "i32x4.relaxed_trunc_f32x4_u"
+    },
+    {
+      "variant": "I32x4RelaxedTruncF64x2SZero",
+      "feature": "relaxed_simd",
+      "wat": "i32x4.relaxed_trunc_f64x2_s_zero"
+    },
+    {
+      "variant": "I32x4RelaxedTruncF64x2UZero",
+      "feature": "relaxed_simd",
+      "wat": "i32x4.relaxed_trunc_f64x2_u_zero"
+    },
+    {
+      "variant": "F32x4RelaxedMadd",
+      "feature": "relaxed_simd",
+      "wat": "f32x4.relaxed_madd"
+    },
+    {
+      "variant": "F32x4RelaxedNmadd",
+      "feature": "relaxed_simd",
+      "wat": "f32x4.relaxed_nmadd"
+    },
+    {
+      "variant": "F64x2RelaxedMadd",
+      "feature": "relaxed_simd",
+      "wat": "f64x2.relaxed_madd"
+    },
+    {
+      "variant": "F64x2RelaxedNmadd",
+      "feature": "relaxed_simd",
+      "wat": "f64x2.relaxed_nmadd"
+    },
+    {
+      "variant": "I8x16RelaxedLaneselect",
+      "feature": "relaxed_simd",
+      "wat": "i8x16.relaxed_laneselect"
+    },
+    {
+      "variant": "I16x8RelaxedLaneselect",
+      "feature": "relaxed_simd",
+      "wat": "i16x8.relaxed_laneselect"
+    },
+    {
+      "variant": "I32x4RelaxedLaneselect",
+      "feature": "relaxed_simd",
+      "wat": "i32x4.relaxed_laneselect"
+    },
+    {
+      "variant": "I64x2RelaxedLaneselect",
+      "feature": "relaxed_simd",
+      "wat": "i64x2.relaxed_laneselect"
+    },
+    {
+      "variant": "F32x4RelaxedMin",
+      "feature": "relaxed_simd",
+      "wat": "f32x4.relaxed_min"
+    },
+    {
+      "variant": "F32x4RelaxedMax",
+      "feature": "relaxed_simd",
+      "wat": "f32x4.relaxed_max"
+    },
+    {
+      "variant": "F64x2RelaxedMin",
+      "feature": "relaxed_simd",
+      "wat": "f64x2.relaxed_min"
+    },
+    {
+      "variant": "F64x2RelaxedMax",
+      "feature": "relaxed_simd",
+      "wat": "f64x2.relaxed_max"
+    },
+    {
+      "variant": "I16x8RelaxedQ15mulrS",
+      "feature": "relaxed_simd",
+      "wat": "i16x8.relaxed_q15mulr_s"
+    },
+    {
+      "variant": "I16x8RelaxedDotI8x16I7x16S",
+      "feature": "relaxed_simd",
+      "wat": "i16x8.relaxed_dot_i8x16_i7x16_s"
+    },
+    {
+      "variant": "I32x4RelaxedDotI8x16I7x16AddS",
+      "feature": "relaxed_simd",
+      "wat": "i32x4.relaxed_dot_i8x16_i7x16_add_s"
+    },
+    {
+      "variant": "TryTable",
+      "feature": "exceptions",
+      "wat": "try_table"
+    },
+    {
+      "variant": "Throw",
+      "feature": "exceptions",
+      "wat": "throw"
+    },
+    {
+      "variant": "ThrowRef",
+      "feature": "exceptions",
+      "wat": "throw_ref"
+    },
+    {
+      "variant": "CallRef",
+      "feature": "function_references",
+      "wat": "call_ref"
+    },
+    {
+      "variant": "ReturnCallRef",
+      "feature": "function_references",
+      "wat": "return_call_ref"
+    },
+    {
+      "variant": "RefAsNonNull",
+      "feature": "function_references",
+      "wat": "ref.as_non_null"
+    },
+    {
+      "variant": "BrOnNull",
+      "feature": "function_references",
+      "wat": "br_on_null"
+    },
+    {
+      "variant": "BrOnNonNull",
+      "feature": "function_references",
+      "wat": "br_on_non_null"
+    },
+    {
+      "variant": "I64Add128",
+      "feature": "wide_arithmetic",
+      "wat": "i64.add128"
+    },
+    {
+      "variant": "I64Sub128",
+      "feature": "wide_arithmetic",
+      "wat": "i64.sub128"
+    },
+    {
+      "variant": "I64MulWideS",
+      "feature": "wide_arithmetic",
+      "wat": "i64.mul_wide_s"
+    },
+    {
+      "variant": "I64MulWideU",
+      "feature": "wide_arithmetic",
+      "wat": "i64.mul_wide_u"
+    }
+  ],
+  "excluded_invalid_encodings": [
+    "TypedSelectMulti: parser representation of an invalid multi-result select, rejected by the Wasm validator"
+  ]
+}

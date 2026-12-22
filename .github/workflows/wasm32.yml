@@ -1,0 +1,52 @@
+name: wasm32 conformance
+
+on:
+  pull_request:
+    paths: ['rattle/**', 'antt/**', '.github/workflows/wasm32.yml']
+  push:
+    paths: ['rattle/**', 'antt/**', '.github/workflows/wasm32.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: wasm32-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  conformance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      RUSTC_WRAPPER: ''
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '25.6.1'
+      - name: Build reference frontend and pinned test assembler
+        run: |
+          cargo build --manifest-path antt/Cargo.toml --release -p antt --locked --config profile.release.lto=false --config profile.release.codegen-units=16
+          cargo build --manifest-path rattle/tools/wasm32/assembler/Cargo.toml --release --locked --target-dir rattle/build/wasm32/assembler
+          echo "ANTT=$PWD/antt/target/release/antt" >> "$GITHUB_ENV"
+          echo "WASM_ASSEMBLER=$PWD/rattle/build/wasm32/assembler/release/rattle-wasm-assemble" >> "$GITHUB_ENV"
+      - name: Install pinned Wasmtime
+        run: |
+          curl --fail --location --silent --show-error https://github.com/bytecodealliance/wasmtime/releases/download/v52.0.0/wasmtime-v52.0.0-x86_64-linux.tar.xz -o "$RUNNER_TEMP/wasmtime.tar.xz"
+          echo "40b9eea23f28010d0de957433dd90bb55e00f985a130b96eb4c4255c8328dab7  $RUNNER_TEMP/wasmtime.tar.xz" | sha256sum --check
+          tar -xf "$RUNNER_TEMP/wasmtime.tar.xz" -C "$RUNNER_TEMP"
+          echo "WASMTIME=$RUNNER_TEMP/wasmtime-v52.0.0-x86_64-linux/wasmtime" >> "$GITHUB_ENV"
+      - name: Check test assembler
+        run: |
+          cargo fmt --manifest-path rattle/tools/wasm32/assembler/Cargo.toml -- --check
+          cargo clippy --manifest-path rattle/tools/wasm32/assembler/Cargo.toml --locked -- -D warnings
+      - name: Run every wasm32 validation layer
+        run: python3 rattle/tools/wasm32/test_all.py --fetch rattle/build/wasm32/spec-tests
+      - name: Upload reports and failure logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: wasm32-conformance
+          path: rattle/build/wasm32/reports/
+          if-no-files-found: warn

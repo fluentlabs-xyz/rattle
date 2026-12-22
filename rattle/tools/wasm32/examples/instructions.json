@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "declarations": ["(type $cell (struct (field i32)))"],
+  "functions": [
+    {
+      "name": "gc_answer",
+      "params": [],
+      "result": "u32",
+      "body": "(struct.get $cell 0 (struct.new $cell (i32.const 42)))"
+    }
+  ]
+}
