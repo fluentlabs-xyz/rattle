@@ -1,7 +1,8 @@
-# Rattle wasm32 backend
+# Wasm32 conformance and reference tooling
 
-An experimental, **unverified** backend using Rattle's real reference parser, type checker,
-and MIR lowering. The tested instruction profile is **WebAssembly Core 3.0, threads and wide
+The [experimental wasm32 backend](../../compiler/backend/wasm32/README.md) is
+linked into the main compiler. This directory provides its conformance suite and the
+original reference frontend/code generator used as a comparison tool. The tested instruction profile is **WebAssembly Core 3.0, threads and wide
 arithmetic**, with 568 valid binary instruction variants. Experimental proposals outside
 that profile are not part of the coverage claim.
 
@@ -20,11 +21,13 @@ There are three ways to express operations:
 
 The third route is explicit inline assembly. Full opcode availability does **not** mean all
 Rattle language/library features are ported or that all opcodes have direct MIR equivalents.
-The tool is separate from `build/rattle`; its required `--unproved` flag acknowledges that
-neither program contracts nor backend correctness are proved. The reference frontend
+Use `build/rattle build --unproved --target wasm32-unknown-unknown` for normal compilation;
+see the backend link above for complete commands. Python commands below exercise the
+reference frontend for tests. Neither program contracts nor backend correctness are proved
+for this target. The reference frontend
 [does not check contracts, borrows or moves](../../reference/README.md#what-it-doesnt-check).
 
-## Build and run
+## Build the reference test adapter
 
 Prerequisites: Rust/Cargo, Python 3.7+, Node.js 25.6.1 and Wasmtime 52.0.0 (the pinned CI versions). Full conformance
 tests require both engines because their supported features differ. From the repository root:
@@ -37,6 +40,9 @@ export ANTT="$PWD/antt/target/release/antt"
 cargo build --manifest-path rattle/tools/wasm32/assembler/Cargo.toml --release --locked \
   --target-dir rattle/build/wasm32/assembler
 export WASM_ASSEMBLER="$PWD/rattle/build/wasm32/assembler/release/rattle-wasm-assemble"
+cargo build --manifest-path rattle/compiler/backend/wasm32/native/Cargo.toml --release --locked \
+  --target-dir rattle/build/wasm32/native
+export RATTLE_WASM32_NATIVE="$PWD/rattle/build/wasm32/native/release/rattle-wasm32"
 
 python3 rattle/tools/wasm32/wasm32.py --unproved \
   rattle/tools/wasm32/examples/app.rt -o rattle/build/wasm32/app.wasm
@@ -47,7 +53,7 @@ wasmtime run --invoke main rattle/build/wasm32/app.wasm
 python3 rattle/tools/wasm32/wasm32.py --unproved \
   --intrinsics rattle/tools/wasm32/examples/instructions.json \
   rattle/tools/wasm32/examples/instructions.rt -o rattle/build/wasm32/instructions.wasm
-wasmtime run -W all-proposals=y --invoke gc_answer rattle/build/wasm32/instructions.wasm
+wasmtime run --invoke gc_answer rattle/build/wasm32/instructions.wasm
 # 42
 ```
 
@@ -118,6 +124,10 @@ heap allocator.
 
 ## Tests and coverage
 
+With `RATTLE_WASM32_NATIVE` set, every generated module goes through the native library
+linked into the main compiler. Unset it to compare the original Python code generator.
+The reference frontend is a test adapter and does not replace the main-CLI smoke suite
+(`python3 rattle/tests/wasm32/test_main.py --compiler build/rattle` from the repository root).
 Run every validation layer with one command. `ANTT` and `WASM_ASSEMBLER` use the paths
 set above; `WASMTIME` can select an installed Wasmtime binary. The complete runner also detects
 `rattle/build/wasm32/wasmtime` before falling back to `PATH`.

@@ -178,6 +178,7 @@ impl Value {
 /// What the queries use besides each other.
 #[derive(Drop)]
 pub struct Passes {
+    pub(crate) target: resolve::BuildTarget,
     pub(crate) mode: Mode,
     pub(crate) limits: CompilationConfig,
     pub(crate) effort: EffortConfig,
@@ -195,6 +196,7 @@ impl Passes {
         ensures { (input : _) → ¬ IsOwner result.batch_of input }
     {
         Passes {
+            target: resolve::BuildTarget::X64Linux,
             mode,
             limits,
             effort,

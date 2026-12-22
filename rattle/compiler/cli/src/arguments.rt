@@ -6,6 +6,7 @@
 use driver::Tests;
 use limits::{CompilationConfig, EffortConfig};
 use runtime::RuntimeConfig;
+use resolve::BuildTarget;
 
 pub const USAGE: &str = "\
 usage: rattle STEP --crate-name NAME --output FILE [OPTION]... INPUT...
@@ -34,6 +35,9 @@ steps:
   test-list ROOT          write each test's id and name, and how it has to end
 
 options:
+  --target TARGET           x86_64-linux (default), or wasm32-unknown-unknown for source builds
+  --wasm-intrinsics FILE    inline Wasm declarations and functions (version 1 JSON)
+  --wasm-wat FILE           also write the generated WAT for a wasm32 build
   --unproved                allow an executable with no verdict; build and link require this
   --incremental             make build run again for each line of its standard input, redoing only
                             what has changed; it prints `ok` or `failed` after each build
@@ -181,6 +185,9 @@ pub enum Level {
 #[derive(Drop)]
 pub struct Arguments<'a> {
     pub step: Step,
+    pub target: BuildTarget,
+    pub wasm_intrinsics: Option<&'a str>,
+    pub wasm_wat: Option<&'a str>,
     pub crate_name: &'a str,
     pub library_crates: Vec<&'a str>,
     /// Each with its crate's name first.
@@ -239,6 +246,9 @@ impl<'a> Arguments<'a> {
         let mut words = words.iter();
         let mut arguments = Arguments {
             step: parse_step(words.next().map_or("", |word| word.as_str()))?,
+            target: BuildTarget::X64Linux,
+            wasm_intrinsics: None,
+            wasm_wat: None,
             crate_name: "",
             library_crates: Vec::new(),
             features: Vec::new(),
@@ -367,7 +377,43 @@ impl<'a> Arguments<'a> {
             arguments.check_build()?;
         }
         arguments.check_outputs()?;
+        arguments.check_target()?;
         Ok(arguments)
+    }
+
+    fn check_target(&self) -> Result<(), String> {
+        if self.target == BuildTarget::X64Linux {
+            if self.wasm_intrinsics.is_some() || self.wasm_wat.is_some() {
+                return Err(String::from(
+                    "error: --wasm-intrinsics and --wasm-wat require --target wasm32-unknown-unknown",
+                ));
+            }
+            return Ok(());
+        }
+        if !matches!(self.step, Step::Build) {
+            return Err(String::from(
+                "error: wasm32 currently supports source builds with --unproved; x86 object files and proof verdicts cannot be reused",
+            ));
+        }
+        if self.fuel.is_some()
+            || self.stack_size != limits::DEFAULT_STACK_BYTES
+            || self.table_space != limits::DEFAULT_TABLE_SPACE_BYTES
+            || self.foreign_stack != limits::DEFAULT_FOREIGN_STACK_BYTES
+        {
+            return Err(String::from(
+                "error: wasm32 does not use native --fuel, --stack-size, --foreign-stack or --table-space settings",
+            ));
+        }
+        if self.is_incremental
+            || self.watches
+            || self.image.is_some()
+            || matches!(self.level(), Level::O3)
+        {
+            return Err(String::from(
+                "error: wasm32 does not yet support incremental builds, -O3, or native images",
+            ));
+        }
+        Ok(())
     }
 
     /// It proves nothing, and finds a built crate's files beside its interface.
@@ -423,7 +469,7 @@ impl<'a> Arguments<'a> {
 
     fn check_outputs(&self) -> Result<(), String> {
         let overwrites = |path: &str| format!("error: writing {path} would overwrite an input");
-        match self.codegen_output.or(self.export_output) {
+        match self.codegen_output.or(self.export_output).or(self.wasm_wat) {
             _ if self.may_read(self.output) => Err(overwrites(self.output)),
             Some(path) if self.may_read(path) => Err(overwrites(path)),
             Some(path) if path == self.output => Err(format!("error: both outputs are {path}")),
@@ -510,6 +556,7 @@ impl<'a> Arguments<'a> {
             || has_name(&self.contracts, path)
             || has_name(&self.records, path)
             || has_name(&self.bodies, path)
+            || matches!(self.wasm_intrinsics, Some(it) if it == path)
             || matches!(self.image, Some(it) if it == path)
             || matches!(self.logic_hashes, Some(it) if it == path)
             || matches!(self.profile, Some(it) if it == path)
@@ -609,6 +656,9 @@ impl<'a> Arguments<'a> {
             "--bodies" => self.bodies.push(value),
             "--profile" => self.profile = Some(value),
             "--fuel" => self.fuel = Some(parse_fuel(value)?),
+            "--target" => self.target = BuildTarget::named(value).ok_or(format!("error: unsupported target `{value}`"))?,
+            "--wasm-intrinsics" => self.wasm_intrinsics = Some(value),
+            "--wasm-wat" => self.wasm_wat = Some(value),
             "--max-type-depth" => self.limits = CompilationConfig::new(parse_limit(value)?),
             "--search-depth" => self.search_depth = parse_limit(value)?,
             "--stack-size" => self.stack_size = parse_stack_size(value)?,

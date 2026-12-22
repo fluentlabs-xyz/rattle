@@ -18,6 +18,7 @@ mod sources;
 mod specialized;
 mod stamp;
 mod whole;
+mod wasm32;
 
 use crate::{bodies, config};
 use backend::Generator;
@@ -48,6 +49,9 @@ pub fn build(
     most_threads: usize,
 ) -> Result<(), String> {
     let listed = crates::parse(&arguments.inputs, arguments)?;
+    if arguments.target == resolve::BuildTarget::Wasm32 {
+        return wasm32::build(arguments, &listed, pool);
+    }
     if arguments.is_incremental {
         return incremental::run(arguments, &listed, pool);
     }

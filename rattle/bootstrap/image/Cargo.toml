@@ -24,9 +24,10 @@ antt-native = { path = "antt/crates/antt-native" }
 antt-process-sys = { path = "antt/crates/antt-process-sys" }
 antt-terms = { path = "antt/crates/antt-terms" }
 antt-text = { path = "antt/crates/antt-text" }
+rattle-wasm32 = { path = "wasm32" }
 
 [workspace]
-exclude = ["antt"]
+exclude = ["antt", "wasm32"]
 
 [profile.release]
 lto = "fat"

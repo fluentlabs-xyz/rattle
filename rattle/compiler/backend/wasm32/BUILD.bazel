@@ -1,0 +1,15 @@
+# Copyright 2026 Fluent Labs
+# SPDX-License-Identifier: Apache-2.0
+load("//bazel:rules.bzl", "rattle_library")
+
+rattle_library(
+    name = "wasm32_backend",
+    proves_on_build = False,
+    rust_deps = ["//compiler/backend/wasm32/native:wasm32_native"],
+    deps = [
+        "//compiler/backend/codegen",
+        "//compiler/base",
+        "//compiler/mir",
+        "//library/std",
+    ],
+)

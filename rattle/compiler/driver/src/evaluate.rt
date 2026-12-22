@@ -265,6 +265,12 @@ impl Run {
         target: Target,
         out: &mut Lowered,
     ) -> Result<Option<ItemId>, Error> {
+        // The current interpreter has x86-64 layouts. Never evaluate a wasm32 constant with it.
+        if scope.target == resolve::BuildTarget::Wasm32 {
+            return Err(Error::Wasm32Unsupported(String::from(
+                "compile-time execution requires a target-aware evaluator and is not supported yet",
+            )));
+        }
         let mut options = options_for(scope.definitions.items(), target);
         if let Some(left) = loaded.allowance {
             options.limits.max_constant_steps = options.limits.max_constant_steps.min(left);

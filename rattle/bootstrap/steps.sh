@@ -44,10 +44,10 @@ crates() (
   visit "$1"
 )
 
-# Fails if Cargo has put into this lock file a crate from outside that antt's lacks.
+# Fails if Cargo has added a registry crate absent from the pinned AnTT and wasm32 locks.
 require_same_crates() {
   awk 'NR == FNR { known[$0]; next } /^(source|checksum) / && !($0 in known) { print; found = 1 } END { exit found }' \
-    ../antt/Cargo.lock "$1" >&2 || { echo "error: $1 has crates that antt's lock file lacks" >&2; exit 1; }
+    <(cat ../antt/Cargo.lock compiler/backend/wasm32/native/Cargo.lock) "$1" >&2 || { echo "error: $1 has crates outside the AnTT and wasm32 lock files" >&2; exit 1; }
 }
 
 # build_antt OPTION... Cargo runs in antt's folder, which chooses the toolchain.
@@ -180,10 +180,11 @@ compile() {
   for job in "${jobs[@]}"; do wait "$job"; done
 }
 
-# compile_with_prover COMPILER FOLDER. It also writes the two files that the image needs.
+# compile_with_prover COMPILER FOLDER. It also writes the shim and import files that the image needs.
 compile_with_prover() {
   compile "$@" compiler/cli/rattle
   source_step "$@" compiler/antt shims
+  source_step "$@" compiler/backend/wasm32:wasm32_backend shims
   step "$@" rattle imports "$2"/*.object
 }
 
@@ -216,14 +217,17 @@ lay_out_image() {
   install -m 644 bootstrap/image/{Cargo.toml,*.rs} ../antt/Cargo.lock $workspace
   ln -sfn ../../../../antt $workspace/antt
   ln -sfn ../../../compiler/antt-facade $workspace/facade
+  ln -sfn ../../../compiler/backend/wasm32/native $workspace/wasm32
 }
 
 # From stage 2 on they share one image. So that everyone's is the same, it gets none of the caller's
 # variables. Cargo still reads its configuration files.
 build_image() {
   lay_out_image
-  require_plain_files build/stage2/{antt.shims,rattle.imports}
+  require_plain_files build/stage2/{antt.shims,wasm32_backend.shims,rattle.imports}
   cp build/stage2/{antt.shims,rattle.imports} $workspace
+  cp build/stage2/wasm32_backend.shims $workspace/wasm32.shims
+  cargo fetch --manifest-path compiler/backend/wasm32/native/Cargo.toml --locked --target $musl
   env -i -C ../antt PATH="$PATH" HOME="$HOME" ${CARGO_HOME:+"CARGO_HOME=$CARGO_HOME"} ${RUSTUP_HOME:+"RUSTUP_HOME=$RUSTUP_HOME"} \
     RUSTFLAGS="$RUSTFLAGS" RUSTC_WRAPPER="$RUSTC_WRAPPER" \
     cargo rustc --release --offline --target $musl --target-dir "$CARGO_TARGET_DIR" \

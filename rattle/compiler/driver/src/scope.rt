@@ -42,6 +42,7 @@ use updating::{Update, note_changes, recompute_values, update_in_place};
 
 #[derive(Drop)]
 pub struct Scope {
+    pub(crate) target: resolve::BuildTarget,
     pub(crate) definitions: Definitions,
     pub(crate) impls: Impls,
     /// Each comes after the one that it is in.
@@ -80,6 +81,7 @@ impl Scope {
     pub fn empty(krate: &str, limits: CompilationConfig, effort: EffortConfig) -> Self {
         let definitions = Definitions::empty(krate, 1, effort);
         Scope {
+            target: resolve::BuildTarget::X64Linux,
             impls: Impls::new(definitions.items()),
             definitions,
             expansions: Vec::new(),
@@ -420,6 +422,7 @@ pub fn resolve_round(
     let dependencies = session.dependencies.clone();
     Ok((
         Scope {
+            target: session.passes.target,
             definitions,
             impls,
             expansions,

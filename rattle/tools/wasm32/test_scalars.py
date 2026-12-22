@@ -146,6 +146,16 @@ def generate():
     cases.append({"function": "alignment64", "args": [{"kind": "i64", "value": "42"}], "kind": "integer", "width": 32, "signed": False, "expected": "0"})
     source += ["fn bump(a: u32) -> u32 { a + 1 }", "pub fn indirect(a: u32) -> u32 { let f: fn(u32) -> u32 = bump; f(a) }"]
     cases.append({"function": "indirect", "args": [{"kind": "i32", "value": 41}], "kind": "integer", "width": 32, "signed": False, "expected": "42"})
+    for ty, width in [("i8", 8), ("i16", 16), ("i32", 32), ("i64", 64), ("isize", 32)]:
+        low, high = -(1 << (width - 1)), (1 << (width - 1)) - 1
+        name = "match_" + ty
+        source.append("pub fn {}(a: {}) -> u32 {{ match a {{ {} => 11, -1 => 22, {} => 33, _ => 44 }} }}".format(name, ty, low, high))
+        for value, expected in [(low, 11), (-1, 22), (high, 33), (0, 44)]:
+            cases.append({"function": name, "args": [{"kind": "i64" if width == 64 else "i32", "value": str(value) if width == 64 else value}],
+                          "kind": "integer", "width": 32, "signed": False, "expected": str(expected)})
+    for name, value in [("negative_word", -1), ("minimum_word", -(1 << 31)), ("maximum_word", (1 << 31) - 1)]:
+        source.append("pub fn {}() -> isize {{ {}isize }}".format(name, value))
+        cases.append({"function": name, "args": [], "kind": "integer", "width": 32, "signed": True, "expected": str(value)})
     return "\n".join(source), cases
 
 

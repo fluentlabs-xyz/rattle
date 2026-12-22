@@ -50,7 +50,7 @@ def main():
     versions = {}
     for name, executable in (("node", "node"), ("wasmtime", environment.get("WASMTIME", "wasmtime")), ("python", sys.executable)):
         versions[name] = subprocess.check_output([executable, "--version"], text=True).strip()
-    report = {"passed": all(row["exit_code"] == 0 for row in results), "versions": versions, "suites": results}
+    report = {"frontend": "reference", "backend": "native" if environment.get("RATTLE_WASM32_NATIVE") else "reference-python", "passed": all(row["exit_code"] == 0 for row in results), "versions": versions, "suites": results}
     coverage_path = args.report_dir / "opcode-coverage.json"
     if coverage_path.exists():
         opcodes = json.loads(coverage_path.read_text())

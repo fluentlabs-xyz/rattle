@@ -29,6 +29,7 @@ def float_literal(bits, width):
 
 class Intrinsics:
     def __init__(self, tool_dir, manifest=None):
+        self.manifest = manifest
         self.builtins = {}
         self.functions = {}
         self.declarations = []

@@ -1,0 +1,28 @@
+# Copyright 2026 Fluent Labs
+# SPDX-License-Identifier: Apache-2.0
+
+load("@rules_rust//rust:defs.bzl", "rust_library", "rust_test")
+load("//bazel:rust.bzl", "RUSTC_FLAGS")
+
+exports_files(["Cargo.toml", "Cargo.lock"])
+
+rust_library(
+    name = "wasm32_native",
+    crate_name = "rattle_wasm32",
+    crate_root = "src/lib.rs",
+    srcs = glob(["src/**/*.rs"], exclude = ["src/main.rs"]),
+    compile_data = ["opcodes.json"],
+    edition = "2024",
+    rustc_flags = RUSTC_FLAGS + ["-Funsafe-code", "-Zallow-features="],
+    visibility = ["//visibility:public"],
+    deps = [
+        "@wasm32_crates//:serde_json",
+        "@wasm32_crates//:wasmparser",
+        "@wasm32_crates//:wat",
+    ],
+)
+
+rust_test(
+    name = "native_test",
+    crate = ":wasm32_native",
+)

@@ -1,0 +1,22 @@
+// Copyright 2026 Fluent Labs
+// SPDX-License-Identifier: Apache-2.0
+
+//! Generated Rust ABI shims link these functions into the compiler's native image.
+#[rust_path = "rattle_wasm32"]
+unsafe extern "Rust" {
+    pub type Output;
+    pub safe fn compile(mir: &str, manifest: &str) -> Output;
+    #[rust_name = "Output::succeeded"]
+    pub safe fn succeeded(output: &Output) -> bool;
+    #[rust_name = "Output::bytes"]
+    pub safe fn bytes(output: &Output) -> &[u8];
+    #[rust_name = "Output::wat"]
+    pub safe fn wat(output: &Output) -> &str;
+    #[rust_name = "Output::error"]
+    pub safe fn error(output: &Output) -> &str;
+}
+
+// The generated Rust shim owns and drops the native result.
+unsafe impl Drop for Output {
+    fn drop(&mut self);
+}

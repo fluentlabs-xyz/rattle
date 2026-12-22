@@ -1,0 +1,7 @@
+Opcode signature metadata in opcodes.json is derived from:
+  WABT 1.0.39, include/wabt/opcode.def
+  https://github.com/WebAssembly/wabt/blob/1.0.39/include/wabt/opcode.def
+  Copyright 2017 WebAssembly Community Group participants
+  Apache License, Version 2.0.
+
+The catalog is shared with tools/wasm32/opcodes.json; CI checks that both copies match.

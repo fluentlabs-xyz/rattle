@@ -17,7 +17,7 @@ TOOL = Path(__file__).resolve().parent
 REPO = TOOL.parents[2]
 
 
-def main():
+def generate():
     source, tests, oracle = [], [], []
     intrinsics = Intrinsics(TOOL)
     for name, row in intrinsics.builtins.items():
@@ -56,6 +56,11 @@ def main():
                 value = 544
             values.append({"type": "i32" if ty == "v128" else ty, "value": value})
         tests.append({"function": function, "args": values})
+    return source, tests, oracle
+
+
+def main():
+    source, tests, oracle = generate()
     with tempfile.TemporaryDirectory(prefix="rattle-wasm-bindings-") as temporary:
         work = Path(temporary)
         (work / "app.rt").write_text("\n".join(source))

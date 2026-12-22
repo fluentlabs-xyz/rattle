@@ -162,6 +162,73 @@ impl Session {
         Ok(units(&check_all(self, pool)?))
     }
 
+    /// Checks portable source MIR without invoking x86 code generation or layout.
+    /// A fresh one-shot session is required: the x86 constant evaluator cannot run for this target.
+    pub fn wasm32_mir(
+        &mut self,
+        pool: &Pool,
+    ) -> Result<(Vec<Arc<Unit>>, Interface, Vec<(ItemId, String)>), Errors> {
+        let root = ItemId::root(self.name.as_str());
+        if !matches!(self.passes.mode, engine::Mode::OneShot)
+            || !self.passes.scope.definitions.items().added().is_empty()
+        {
+            return Err(vec![Diagnostic::new(
+                root,
+                Span::new(0, 0),
+                Error::Wasm32Unsupported(String::from("wasm32 requires a fresh one-shot session")),
+            )]);
+        }
+        self.passes.target = BuildTarget::Wasm32;
+        self.passes.scope.target = BuildTarget::Wasm32;
+        self.resolve(pool)?;
+        if !self
+            .passes
+            .scope
+            .definitions
+            .targets()
+            .contains(&BuildTarget::Wasm32)
+        {
+            return Err(vec![Diagnostic::new(
+                root,
+                Span::new(0, 0),
+                Error::UnsupportedTarget(BuildTarget::Wasm32),
+            )]);
+        }
+        for item in self.items().added() {
+            if !self.is_own(item) {
+                continue;
+            }
+            let unsupported = match item.kind() {
+                types::ItemKind::Const(_)
+                | types::ItemKind::Static(_)
+                | types::ItemKind::ThreadLocal(_) => true,
+                types::ItemKind::Function(signature) => signature.is_const(),
+                _ => false,
+            };
+            if unsupported {
+                return Err(vec![Diagnostic::new(
+                    item.id(),
+                    Span::new(0, 0),
+                    Error::Wasm32Unsupported(String::from(
+                        "source constants, const fn, statics and thread locals require a target-aware evaluator and are not supported yet",
+                    )),
+                )]);
+            }
+        }
+        let batches = check_all(self, pool)?;
+        let interface = self.interface(pool)?;
+        let mut intrinsics = Vec::new();
+        for item in self.items().added() {
+            if let types::ItemKind::Function(signature) = item.kind()
+                && let types::Implementation::Intrinsic(name) = signature.implementation()
+                && name.as_str().starts_with("wasm:")
+            {
+                intrinsics.push((item.id(), String::from(name.as_str())));
+            }
+        }
+        Ok((units(&batches), interface, intrinsics))
+    }
+
     /// It is `None` unless the batch has been checked since the crate last resolved.
     pub fn mir(&self, batch: ItemId) -> Option<&Unit> {
         Some(&self.find(Key::Mir(batch))?.mir().unit)

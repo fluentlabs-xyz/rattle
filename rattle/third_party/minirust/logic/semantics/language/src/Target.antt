@@ -58,6 +58,24 @@ x86_64 = record {
   has_thread_locals = true;
 }
 
+-- Bare WebAssembly with 32-bit pointers. Threads are provided by the embedding host;
+-- this target has atomic instructions but no portable spawn or thread-local ABI.
+abbrev pub wasm32 : Target
+wasm32 = record {
+  pointer_size = bits32;
+  pointer_align = 4;
+  int_max_align = 8;
+  are_powers = (2, 3, refl, refl);
+  endianness = little_endian;
+  max_atomic_size = 8;
+  has_fetch = λ _ _. false;
+  page_size = 65536;
+  has_system_calls = false;
+  has_mapping = false;
+  has_threads = false;
+  has_thread_locals = false;
+}
+
 mod _ (target : Target) where
   abbrev pub word_bytes : ℕ
   word_bytes = elim target.pointer_size [ bits32 ↦ 4 | bits64 ↦ 8 ]

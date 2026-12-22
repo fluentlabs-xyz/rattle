@@ -1,0 +1,38 @@
+// Copyright 2026 Fluent Labs
+// SPDX-License-Identifier: Apache-2.0
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+const {instance}=await WebAssembly.instantiate(fs.readFileSync(process.argv[2]));
+const e=instance.exports;
+assert.equal(e.main(),42);
+assert.equal(e.word_bytes(),4);
+assert.equal(e.signed_word(),-1);
+assert.equal(e.min_word(),-2147483648);
+assert.equal(e.max_word(),2147483647);
+assert.equal(e.big_word()>>>0,4294967295);
+assert.equal(e.word_add(-20,62),42);
+for (const [value,result] of [[-2147483648,10],[-1,20],[2147483647,30],[0,40]]) assert.equal(e.signed_case(value),result);
+assert.throws(()=>e.word_add(2147483647,1),WebAssembly.RuntimeError);
+assert.equal(e.fib(10),55);
+assert.equal(e.triangular(100),5050);
+assert.equal(e.signed64(20n,22n),42n);
+assert.equal(e.square_root(144),12);
+assert.equal(e.rotate(1n,63n),-(1n<<63n));
+assert.equal(e.gc_answer(),42);
+assert.equal(e.stack_add(20,22),42);
+assert.equal(e.choose(1,20,22),20);
+assert.equal(e.choose(0,20,22),22);
+for (const [value,result] of [[0,7],[1,9],[2,9],[3,11]]) assert.equal(e.classify(value),result);
+assert.equal(e.nested(3),9);
+assert.equal(e.countdown(8),8);
+assert.equal(e.divide(42,2),21);
+assert.throws(()=>e.divide(1,0),WebAssembly.RuntimeError);
+assert.throws(()=>e.narrow(256),WebAssembly.RuntimeError);
+assert.throws(()=>e.echo16(65536),WebAssembly.RuntimeError);
+assert.throws(()=>e.add(0xffffffff,1),WebAssembly.RuntimeError);
+assert.equal(e.main(),42);
+const m=new Uint8Array(e.__rattle_memory.buffer);
+m.fill(10,128,144);m.fill(32,144,160);
+e.vector_add(160,128,144);
+assert.deepEqual([...m.slice(160,176)],Array(16).fill(42));
+console.log('Main Rattle compiler: wasm32 scalar/control/pointer-size/intrinsic/SIMD/GC/trap recovery passed');

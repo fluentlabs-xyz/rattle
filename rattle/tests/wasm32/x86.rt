@@ -1,0 +1,7 @@
+// Copyright 2026 Fluent Labs
+// SPDX-License-Identifier: Apache-2.0
+
+#![targets("x86_64-linux")]
+pub fn main() -> u8 {
+    core::mem::size_of::<usize>() as u8
+}

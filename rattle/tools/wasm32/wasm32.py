@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Copyright 2026 Fluent Labs
 # SPDX-License-Identifier: Apache-2.0
-"""Experimental scalar MIR -> wasm32 backend, using Rattle's reference frontend."""
+"""Reference test adapter and comparison backend for Rattle's wasm32 target."""
 
 import argparse
 import json
@@ -75,7 +75,21 @@ def frontend(source, antt, tool_dir, intrinsics=None):
             exported = json.loads(result.stdout)
             if exported.startswith("ERROR: "):
                 raise Unsupported(exported)
-            return json.loads(exported)
+            mir = json.loads(exported)
+            # The reference frontend, like the main frontend, stores signed word literals
+            # as 64-bit two's complement. Translate only values valid for the target.
+            pending = [mir]
+            while pending:
+                node = pending.pop()
+                if len(node) == 3 and node[0] == "constant" and node[1] == ["isize"]:
+                    value = node[2]
+                    if value >= 1 << 63:
+                        value -= 1 << 64
+                    if not -(1 << 31) <= value < 1 << 31:
+                        raise Unsupported("wasm32: isize literal is outside the 32-bit range")
+                    node[2] = value % (1 << 32)
+                pending.extend(child for child in node if isinstance(child, list))
+            return mir
         except json.JSONDecodeError as error:
             raise Unsupported(f"invalid reference MIR export: {result.stdout[:300]}") from error
 
@@ -351,6 +365,19 @@ class Function(Numeric):
 
 
 def emit_module(mir, intrinsics=None):
+    # Test adapter: exercise the exact native library linked into the main compiler.
+    # The production Rattle CLI calls it through Rust ABI shims and never invokes Python.
+    native = os.environ.get("RATTLE_WASM32_NATIVE")
+    if native:
+        with tempfile.TemporaryDirectory(prefix="rattle-native-wasm32-") as temporary:
+            work = Path(temporary)
+            (work / "mir.json").write_text(json.dumps(mir))
+            args = [native, str(work / "mir.json"), str(work / "app.wasm"), str(work / "app.wat")]
+            if intrinsics and intrinsics.manifest is not None:
+                (work / "manifest.json").write_text(json.dumps(intrinsics.manifest))
+                args.append(str(work / "manifest.json"))
+            run(args)
+            return (work / "app.wat").read_text()
     functions = {}
     names = set()
     for data in mir:

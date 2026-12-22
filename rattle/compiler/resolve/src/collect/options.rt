@@ -166,12 +166,14 @@ impl CrateSettings {
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub enum BuildTarget {
     X64Linux,
+    Wasm32,
 }
 
 impl BuildTarget {
-    fn named(name: &str) -> Option<BuildTarget> {
+    pub fn named(name: &str) -> Option<BuildTarget> {
         match name {
             "x86_64-linux" => Some(BuildTarget::X64Linux),
+            "wasm32" | "wasm32-unknown-unknown" => Some(BuildTarget::Wasm32),
             _ => None,
         }
     }
@@ -179,6 +181,7 @@ impl BuildTarget {
     pub fn name(self) -> &'static str {
         match self {
             BuildTarget::X64Linux => "x86_64-linux",
+            BuildTarget::Wasm32 => "wasm32-unknown-unknown",
         }
     }
 }
@@ -420,6 +423,7 @@ impl Encode for BuildTarget {
     fn encode(&self, out: &mut Encoder) {
         match self {
             BuildTarget::X64Linux => 0u8.encode(out),
+            BuildTarget::Wasm32 => 1u8.encode(out),
         }
     }
 
@@ -427,6 +431,7 @@ impl Encode for BuildTarget {
     fn decode(input: &mut Decoder<'_>) -> Result<Self, DecodeError> {
         match u8::decode(input)? {
             0 => Ok(BuildTarget::X64Linux),
+            1 => Ok(BuildTarget::Wasm32),
             _ => Err(input.error(DecodeErrorKind::InvalidValue)),
         }
     }

@@ -1,0 +1,38 @@
+// Copyright 2026 Fluent Labs
+// SPDX-License-Identifier: Apache-2.0
+
+//! Native wasm32 code generation for the main compiler. This backend is not covered by the x86 theorem.
+#![targets("x86_64-linux")]
+#![dialect(Rust)]
+
+mod encode;
+mod native;
+
+use base::ItemId;
+use codegen::Unit;
+use std::sync::Arc;
+
+#[derive(Drop)]
+pub struct Built {
+    pub bytes: Vec<u8>,
+    pub wat: String,
+}
+
+/// The frontend has already checked these units. The native backend checks every supported MIR
+/// operation again, assembles the module, and validates its binary before returning any bytes.
+pub fn compile(
+    units: &[Arc<Unit>],
+    intrinsics: &[(ItemId, String)],
+    crate_name: &str,
+    manifest: &str,
+) -> Result<Built, String> {
+    let source = encode::program(units, intrinsics, crate_name)?;
+    let output = native::compile(&source, manifest);
+    if !native::succeeded(&output) {
+        return Err(format!("error: wasm32: {}", native::error(&output)));
+    }
+    Ok(Built {
+        bytes: native::bytes(&output).to_vec(),
+        wat: String::from(native::wat(&output)),
+    })
+}

@@ -1,0 +1,55 @@
+// Copyright 2026 Fluent Labs
+// SPDX-License-Identifier: Apache-2.0
+
+//! The wasm32 target uses the ordinary compiler frontend and an in-process native backend.
+use super::crates::Crate;
+use super::jobs;
+use cli::arguments::Arguments;
+use cli::{disk, render};
+use engine::Mode;
+use pool::Pool;
+use resolve::Interface;
+use std::collections::HashMap;
+
+#[unconfined]
+pub fn build(arguments: &Arguments<'_>, listed: &[Crate<'_>], pool: &Pool) -> Result<(), String> {
+    let mut interfaces: HashMap<&str, Interface> = HashMap::new();
+    let mut units = Vec::new();
+    let mut intrinsics = Vec::new();
+    for krate in listed {
+        if krate.built().is_some() {
+            return Err(String::from(
+                "error: wasm32 needs source dependencies; prebuilt native interfaces and object files cannot be reused",
+            ));
+        }
+        let mut session =
+            jobs::new_session(Mode::OneShot, krate, arguments.limits, arguments.effort());
+        let mut below = Vec::new();
+        for name in &krate.dependencies {
+            let interface = interfaces
+                .get(name)
+                .ok_or(format!("error: missing source dependency `{name}`"))?;
+            below.push(interface.clone());
+        }
+        session.set_interfaces(below);
+        jobs::load(&mut session, krate, pool)?;
+        let (mut own, interface, mut opaque) = match session.wasm32_mir(pool) {
+            Ok(value) => value,
+            Err(errors) => return Err(render::errors(&session, &errors)),
+        };
+        units.append(&mut own);
+        intrinsics.append(&mut opaque);
+        interfaces.insert(krate.name, interface);
+    }
+    let manifest = match arguments.wasm_intrinsics {
+        Some(path) => String::from_utf8(disk::read(path)?)
+            .map_err(|_| format!("error: `{path}` is not UTF-8"))?,
+        None => String::new(),
+    };
+    let built = wasm32_backend::compile(&units, &intrinsics, arguments.crate_name, &manifest)?;
+    if let Some(path) = arguments.wasm_wat {
+        disk::write(path, built.wat.as_bytes())?;
+    }
+    disk::write(arguments.output, &built.bytes)?;
+    disk::note("this wasm32 build checks no proof; the x86 backend theorem does not cover it")
+}

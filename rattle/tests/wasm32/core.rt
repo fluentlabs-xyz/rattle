@@ -1,0 +1,92 @@
+// Copyright 2026 Fluent Labs
+// SPDX-License-Identifier: Apache-2.0
+
+#![targets("x86_64-linux", "wasm32-unknown-unknown")]
+
+// The minimal scalar core for the main-compiler wasm32 smoke tests.
+// This does not port the upstream core or its proofs.
+
+// The resolver identifies core by its prelude, including for intrinsic declarations.
+#[lang = "prelude"]
+pub mod prelude {}
+
+pub mod mem {
+    #[intrinsic = "size_of"]
+    pub fn size_of<T>() -> usize;
+
+    #[intrinsic = "align_of"]
+    pub fn align_of<T>() -> usize;
+}
+
+pub mod intrinsics {
+    #[intrinsic = "wrapping_add"]
+    pub fn wrapping_add<T>(left: T, right: T) -> T;
+
+    #[intrinsic = "wrapping_sub"]
+    pub fn wrapping_sub<T>(a: T, b: T) -> T;
+    #[intrinsic = "wrapping_mul"]
+    pub fn wrapping_mul<T>(a: T, b: T) -> T;
+    #[intrinsic = "wrapping_shl"]
+    pub fn wrapping_shl<T>(a: T, b: u32) -> T;
+    #[intrinsic = "wrapping_shr"]
+    pub fn wrapping_shr<T>(a: T, b: u32) -> T;
+    #[intrinsic = "saturating_add"]
+    pub fn saturating_add<T>(a: T, b: T) -> T;
+    #[intrinsic = "saturating_sub"]
+    pub fn saturating_sub<T>(a: T, b: T) -> T;
+    #[intrinsic = "saturating_mul"]
+    pub fn saturating_mul<T>(a: T, b: T) -> T;
+    #[intrinsic = "rotate_left"]
+    pub fn rotate_left<T>(a: T, b: u32) -> T;
+    #[intrinsic = "rotate_right"]
+    pub fn rotate_right<T>(a: T, b: u32) -> T;
+    #[intrinsic = "min"]
+    pub fn min<T>(a: T, b: T) -> T;
+    #[intrinsic = "max"]
+    pub fn max<T>(a: T, b: T) -> T;
+    #[intrinsic = "copy_sign"]
+    pub fn copy_sign<T>(a: T, b: T) -> T;
+    #[intrinsic = "abs"]
+    pub fn abs<T>(a: T) -> T;
+    #[intrinsic = "wrapping_abs"]
+    pub fn wrapping_abs<T>(a: T) -> T;
+    #[intrinsic = "sqrt"]
+    pub fn sqrt<T>(a: T) -> T;
+    #[intrinsic = "floor"]
+    pub fn floor<T>(a: T) -> T;
+    #[intrinsic = "ceil"]
+    pub fn ceil<T>(a: T) -> T;
+    #[intrinsic = "trunc"]
+    pub fn trunc<T>(a: T) -> T;
+    #[intrinsic = "round_ties_even"]
+    pub fn round_ties_even<T>(a: T) -> T;
+    #[intrinsic = "count_ones"]
+    pub fn count_ones<T>(a: T) -> T;
+    #[intrinsic = "leading_zeros"]
+    pub fn leading_zeros<T>(a: T) -> T;
+    #[intrinsic = "trailing_zeros"]
+    pub fn trailing_zeros<T>(a: T) -> T;
+    #[intrinsic = "swap_bytes"]
+    pub fn swap_bytes<T>(a: T) -> T;
+    #[intrinsic = "reverse_bits"]
+    pub fn reverse_bits<T>(a: T) -> T;
+    #[intrinsic = "bit_cast"]
+    pub fn bit_cast<A, B>(a: A) -> B;
+    #[intrinsic = "truncating_cast"]
+    pub fn truncating_cast<A, B>(a: A) -> B;
+    #[intrinsic = "saturating_cast"]
+    pub fn saturating_cast<A, B>(a: A) -> B;
+    #[intrinsic = "rounding_cast"]
+    pub fn rounding_cast<A, B>(a: A) -> B;
+    #[intrinsic = "select"]
+    pub fn select<T>(condition: bool, a: T, b: T) -> T;
+}
+
+pub mod wasm {
+    #[intrinsic = "wasm:i64.rotl"]
+    pub fn i64_rotl(value: u64, amount: u64) -> u64;
+    #[intrinsic = "wasm:i8x16.add"]
+    pub fn i8x16_add(out: *mut u8, a: *const u8, b: *const u8);
+    #[intrinsic = "wasm:custom:gc_answer"]
+    pub fn gc_answer() -> u32;
+}

@@ -69,6 +69,7 @@ pub enum Error {
     Refused(codegen::Refusal),
     /// The crate doesn't list the target that code is being made for.
     UnsupportedTarget(resolve::BuildTarget),
+    Wasm32Unsupported(String),
     /// The codegen interfaces lack this item, or one that it holds.
     Undeclared(Name),
     /// This item's MIR is different when the crate is built with its tests.

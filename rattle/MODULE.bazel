@@ -64,3 +64,12 @@ call_table(name = "call_table")
 x86_model = use_repo_rule("//compiler/backend/refinement/model/source:x86_model.bzl", "x86_model")
 
 x86_model(name = "x86_model")
+
+# Native Wasm encoding and validation are linked into the compiler image.
+wasm32_crate = use_extension("@rules_rust//crate_universe:extensions.bzl", "crate")
+wasm32_crate.from_cargo(
+    name = "wasm32_crates",
+    cargo_lockfile = "//compiler/backend/wasm32/native:Cargo.lock",
+    manifests = ["//compiler/backend/wasm32/native:Cargo.toml"],
+)
+use_repo(wasm32_crate, "wasm32_crates")

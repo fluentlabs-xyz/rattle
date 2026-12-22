@@ -6,6 +6,11 @@ on:
   push:
     paths: ['rattle/**', 'antt/**', '.github/workflows/wasm32.yml']
   workflow_dispatch:
+    inputs:
+      main_compiler:
+        description: 'Bootstrap the main compiler and run wasm32 CLI integration tests (slow)'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -20,15 +25,20 @@ jobs:
     timeout-minutes: 30
     env:
       RUSTC_WRAPPER: ''
+      RUSTUP_TOOLCHAIN: nightly-2026-08-15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '25.6.1'
-      - name: Build reference frontend and pinned test assembler
+      - name: Install the pinned Rust toolchain
+        run: rustup toolchain install nightly-2026-08-15 --profile minimal --component rustfmt --component clippy
+      - name: Build reference frontend, native backend and test assembler
         run: |
           cargo build --manifest-path antt/Cargo.toml --release -p antt --locked --config profile.release.lto=false --config profile.release.codegen-units=16
           cargo build --manifest-path rattle/tools/wasm32/assembler/Cargo.toml --release --locked --target-dir rattle/build/wasm32/assembler
+          cargo build --manifest-path rattle/compiler/backend/wasm32/native/Cargo.toml --release --locked --target-dir rattle/build/wasm32/native
+          echo "RATTLE_WASM32_NATIVE=$PWD/rattle/build/wasm32/native/release/rattle-wasm32" >> "$GITHUB_ENV"
           echo "ANTT=$PWD/antt/target/release/antt" >> "$GITHUB_ENV"
           echo "WASM_ASSEMBLER=$PWD/rattle/build/wasm32/assembler/release/rattle-wasm-assemble" >> "$GITHUB_ENV"
       - name: Install pinned Wasmtime
@@ -41,6 +51,12 @@ jobs:
         run: |
           cargo fmt --manifest-path rattle/tools/wasm32/assembler/Cargo.toml -- --check
           cargo clippy --manifest-path rattle/tools/wasm32/assembler/Cargo.toml --locked -- -D warnings
+      - name: Check native backend
+        run: |
+          cargo fmt --manifest-path rattle/compiler/backend/wasm32/native/Cargo.toml -- --check
+          cargo test --manifest-path rattle/compiler/backend/wasm32/native/Cargo.toml --locked
+          cargo clippy --manifest-path rattle/compiler/backend/wasm32/native/Cargo.toml --all-targets --locked -- -D warnings
+          cmp rattle/tools/wasm32/opcodes.json rattle/compiler/backend/wasm32/native/opcodes.json
       - name: Run every wasm32 validation layer
         run: python3 rattle/tools/wasm32/test_all.py --fetch rattle/build/wasm32/spec-tests
       - name: Upload reports and failure logs
@@ -50,3 +66,31 @@ jobs:
           name: wasm32-conformance
           path: rattle/build/wasm32/reports/
           if-no-files-found: warn
+
+  main-compiler:
+    if: github.event_name == 'workflow_dispatch' && inputs.main_compiler
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    env:
+      RUSTC_WRAPPER: ''
+      RUSTUP_TOOLCHAIN: nightly-2026-08-15
+      JOBS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '25.6.1'
+      - name: Provide bootstrap memory and the pinned Rust target
+        run: |
+          sudo fallocate -l 16G /rattle-bootstrap.swap
+          sudo chmod 600 /rattle-bootstrap.swap
+          sudo mkswap /rattle-bootstrap.swap
+          sudo swapon /rattle-bootstrap.swap
+          rustup toolchain install nightly-2026-08-15 --profile minimal --target x86_64-unknown-linux-musl
+      - name: Build the main compiler and test assembler
+        run: |
+          bash rattle/tests/wasm32/build_main.sh
+          cargo build --manifest-path rattle/tools/wasm32/assembler/Cargo.toml --release --locked --target-dir rattle/build/wasm32/assembler
+          echo "WASM_ASSEMBLER=$PWD/rattle/build/wasm32/assembler/release/rattle-wasm-assemble" >> "$GITHUB_ENV"
+      - name: Run main compiler target integration tests
+        run: python3 rattle/tests/wasm32/test_main.py --compiler build/rattle

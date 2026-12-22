@@ -8,7 +8,7 @@ from Prim.Native.String use String, ◌++◌
 use RattleIeee.Arithmetic as A
 use RattleIeee.Float as F
 use RattleLanguage.Syntax as M
-from RattleLanguage.Target use Target, bits32, little_endian
+from RattleLanguage.Target use Target, wasm32 as wasm32_target
 from RattleReference.Checks.Layouts use check_layouts
 from RattleReference.Encoding.BuiltIn use Definition, of_code
 from RattleReference.Encoding.Numbering use never_type
@@ -22,20 +22,7 @@ from RattleReference.Program.Linking use Compiled, link, no_crates
 from std.Path use refl
 
 abbrev pub wasm32 : Target
-wasm32 = record {
-  pointer_size = bits32;
-  pointer_align = 4;
-  int_max_align = 8;
-  are_powers = (2, 3, refl, refl);
-  endianness = little_endian;
-  max_atomic_size = 4;
-  has_fetch = λ _ _. false;
-  page_size = 65536;
-  has_system_calls = false;
-  has_mapping = false;
-  has_threads = false;
-  has_thread_locals = false;
-}
+wasm32 = wasm32_target
 
 -- Decimal rendering with explicit fuel, including the reference's large generated item ids.
 abbrev decimal : (fuel n : ℕ) → String

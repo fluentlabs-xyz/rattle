@@ -27,6 +27,7 @@ rattle_binary(
         "//compiler/backend/build/assembled",
         "//compiler/backend/build/objects",
         "//compiler/backend/build:backend",
+        "//compiler/backend/wasm32:wasm32_backend",
         "//compiler/backend/codegen",
         "//compiler/backend/codegen/optimizing/passes/expand",
         "//compiler/backend/codegen/optimizing/worker:o3_worker",

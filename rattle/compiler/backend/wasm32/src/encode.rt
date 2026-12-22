@@ -1,0 +1,449 @@
+// Copyright 2026 Fluent Labs
+// SPDX-License-Identifier: Apache-2.0
+
+//! A checked, versioned bridge between Rattle's packed MIR and native wasm32 code generation.
+use base::ItemId;
+use codegen::Unit;
+use mir::{
+    BinaryOp, Body, Entry, Format, FunctionRef, GenericArg, IntTy, Intrinsic, Mode, Operand,
+    PackedFunction, Place, Projection, Rounding, Rvalue, Statement, Term, Ty, UnaryOp,
+};
+use std::sync::Arc;
+
+fn list(parts: Vec<String>) -> String {
+    format!("[{}]", parts.join(","))
+}
+fn tagged(name: &str, parts: Vec<String>) -> String {
+    let mut all = vec![format!("\"{name}\"")];
+    all.extend(parts);
+    list(all)
+}
+fn bytes(value: &str) -> String {
+    list(value.as_bytes().iter().map(|b| format!("{b}")).collect())
+}
+fn int_ty(ty: IntTy) -> &'static str {
+    match ty {
+        IntTy::U8 => "u8",
+        IntTy::I8 => "i8",
+        IntTy::U16 => "u16",
+        IntTy::I16 => "i16",
+        IntTy::U32 => "u32",
+        IntTy::I32 => "i32",
+        IntTy::U64 => "u64",
+        IntTy::I64 => "i64",
+        IntTy::U128 => "u128",
+        IntTy::I128 => "i128",
+    }
+}
+fn ty(value: Ty) -> String {
+    match value {
+        Ty::Unit => tagged("unit", vec![]),
+        Ty::Bool => tagged("bool", vec![]),
+        Ty::Usize => tagged("usize", vec![]),
+        Ty::Isize => tagged("isize", vec![]),
+        Ty::RawPointer => tagged("raw_pointer", vec![]),
+        Ty::NonNull => tagged("non_null", vec![]),
+        Ty::Int(i) => tagged(int_ty(i), vec![]),
+        Ty::Float(Format::Binary32) => tagged("f32", vec![]),
+        Ty::Float(Format::Binary64) => tagged("f64", vec![]),
+        Ty::MaybeNan(Format::Binary32) => tagged("maybe_f32", vec![]),
+        Ty::MaybeNan(Format::Binary64) => tagged("maybe_f64", vec![]),
+        Ty::Term(i) => tagged("generic", vec![format!("{i}")]),
+    }
+}
+fn term(value: Term<'_>) -> String {
+    match value {
+        Term::Type(t) => tagged("type", vec![ty(t)]),
+        Term::Const(n) => tagged("const", vec![format!("{n}")]),
+        Term::Named(id, arguments) if id == ItemId::root("{never}") && arguments.len() == 0 => {
+            tagged("type", vec![tagged("never", vec![])])
+        }
+        _ => tagged("unsupported", vec![]),
+    }
+}
+fn mode(value: Mode) -> &'static str {
+    match value {
+        Mode::Strict => "strict",
+        Mode::Wrapping => "wrapping",
+        Mode::Saturating => "saturating",
+        Mode::AnyNan => "any_nan",
+    }
+}
+fn with_mode(name: &str, value: Mode) -> String {
+    tagged(name, vec![format!("\"{}\"", mode(value))])
+}
+fn unary(value: UnaryOp) -> Result<String, String> {
+    Ok(match value {
+        UnaryOp::Neg => tagged("neg", vec![]),
+        UnaryOp::Not => tagged("not", vec![]),
+        UnaryOp::Abs(m) => with_mode("abs", m),
+        UnaryOp::LeadingZeros => tagged("clz", vec![]),
+        UnaryOp::TrailingZeros => tagged("ctz", vec![]),
+        UnaryOp::CountOnes => tagged("popcnt", vec![]),
+        UnaryOp::SwapBytes => tagged("swap_bytes", vec![]),
+        UnaryOp::ReverseBits => tagged("reverse_bits", vec![]),
+        UnaryOp::IsNan => tagged("is_nan", vec![]),
+        UnaryOp::Canonical => tagged("canonical", vec![]),
+        UnaryOp::Sqrt(m) => with_mode("sqrt", m),
+        UnaryOp::ToWhole(m, Rounding::TowardNegative) => with_mode("floor", m),
+        UnaryOp::ToWhole(m, Rounding::TowardPositive) => with_mode("ceil", m),
+        UnaryOp::ToWhole(m, Rounding::TowardZero) => with_mode("trunc", m),
+        UnaryOp::ToWhole(m, Rounding::TiesEven) => with_mode("nearest", m),
+        _ => return Err(String::from("wasm32: unsupported unary operation")),
+    })
+}
+fn binary(value: BinaryOp) -> Result<String, String> {
+    Ok(match value {
+        BinaryOp::Add(m) => with_mode("add", m),
+        BinaryOp::Sub(m) => with_mode("sub", m),
+        BinaryOp::Mul(m) => with_mode("mul", m),
+        BinaryOp::Div(m) => with_mode("div", m),
+        BinaryOp::Rem(m) => with_mode("rem", m),
+        BinaryOp::Min(m) => with_mode("min", m),
+        BinaryOp::Max(m) => with_mode("max", m),
+        BinaryOp::Minimum(m) => with_mode("minimum", m),
+        BinaryOp::Maximum(m) => with_mode("maximum", m),
+        BinaryOp::Shl(m) => with_mode("shl", m),
+        BinaryOp::Shr(m) => with_mode("shr", m),
+        BinaryOp::CopySign => tagged("copy_sign", vec![]),
+        BinaryOp::RotateLeft => tagged("rotl", vec![]),
+        BinaryOp::RotateRight => tagged("rotr", vec![]),
+        BinaryOp::BitAnd => tagged("and", vec![]),
+        BinaryOp::BitOr => tagged("or", vec![]),
+        BinaryOp::BitXor => tagged("xor", vec![]),
+        BinaryOp::BitNand => tagged("nand", vec![]),
+        BinaryOp::Eq => tagged("eq", vec![]),
+        BinaryOp::Ne => tagged("ne", vec![]),
+        BinaryOp::Lt => tagged("lt", vec![]),
+        BinaryOp::Le => tagged("le", vec![]),
+        BinaryOp::Gt => tagged("gt", vec![]),
+        BinaryOp::Ge => tagged("ge", vec![]),
+        BinaryOp::ThreeWay => tagged("three_way", vec![]),
+        _ => return Err(String::from("wasm32: unsupported binary operation")),
+    })
+}
+fn word_bits(t: Ty, n: u64) -> Result<u64, String> {
+    if t == Ty::Isize {
+        // The frontend encodes signed word values as 64-bit two's complement.
+        let value = n as i64;
+        if value < -2147483648i64 || value > 2147483647i64 {
+            return Err(String::from("wasm32: isize literal is outside the 32-bit range"));
+        }
+        Ok((value as u32) as u64)
+    } else if t == Ty::Usize && n > 4294967295u64 {
+        Err(String::from("wasm32: usize literal is outside the 32-bit range"))
+    } else {
+        Ok(n)
+    }
+}
+fn operand(value: Operand) -> Result<String, String> {
+    Ok(match value {
+        Operand::Copy(i) => tagged("copy", vec![format!("{i}")]),
+        Operand::Constant(t, n) => {
+            tagged("constant", vec![ty(t), format!("{}", word_bits(t, n)?)])
+        }
+        Operand::WideConstant(_, _) => {
+            return Err(String::from("wasm32: 128-bit operands are not supported"));
+        }
+    })
+}
+fn operand_ty(value: Operand, variables: &[Ty], terms: &[Option<Ty>]) -> Result<Ty, String> {
+    let mut t = match value {
+        Operand::Copy(i) => match variables.get(i as usize) {
+            Some(t) => *t,
+            None => return Err(String::from("wasm32: invalid switch variable")),
+        },
+        Operand::Constant(t, _) | Operand::WideConstant(t, _) => t,
+    };
+    let mut remaining = terms.len() + 1;
+    while let Ty::Term(index) = t {
+        if remaining == 0 {
+            return Err(String::from("wasm32: cyclic switch type"));
+        }
+        remaining -= 1;
+        t = match terms.get(index as usize) {
+            Some(Some(t)) => *t,
+            _ => return Err(String::from("wasm32: unsupported switch type term")),
+        };
+    }
+    Ok(t)
+}
+fn switch_bits(t: Ty, key: u128) -> Result<u64, String> {
+    if key > u64::MAX as u128 {
+        return Err(String::from("wasm32: switch keys wider than 64 bits are not supported"));
+    }
+    let key = word_bits(t, key as u64)?;
+    match t {
+        Ty::Bool if key <= 1 => Ok(key),
+        Ty::Usize | Ty::Isize => Ok(key),
+        Ty::Int(i) if i.width() <= 64 => {
+            let width = i.width();
+            if width < 64 && key >= (1u64 << width) {
+                return Err(String::from("wasm32: switch key is outside its operand's range"));
+            }
+            // Wasm compares in an i32 container; narrow signed values are sign extended.
+            if width < 32 && i.is_signed() && key >= (1u64 << (width - 1)) {
+                Ok(key | ((u32::MAX as u64) ^ ((1u64 << width) - 1)))
+            } else {
+                Ok(key)
+            }
+        }
+        _ => Err(String::from("wasm32: unsupported switch operand type")),
+    }
+}
+fn place(value: Place<'_>) -> Result<String, String> {
+    let mut result = tagged("deref", vec![operand(value.pointer)?, ty(value.ty)]);
+    for projection in value.projections {
+        result = match projection {
+            Projection::Further(o) => tagged("further", vec![result, operand(o)?]),
+            Projection::Unaligned => tagged("unaligned", vec![result]),
+            _ => {
+                return Err(String::from(
+                    "wasm32: aggregate memory projections are not supported",
+                ));
+            }
+        };
+    }
+    Ok(result)
+}
+fn operands(values: mir::List<'_, Operand>) -> Result<String, String> {
+    let mut result = Vec::new();
+    for value in values {
+        result.push(operand(value)?);
+    }
+    Ok(list(result))
+}
+fn rvalue(value: Rvalue<'_>) -> Result<String, String> {
+    Ok(match value {
+        Rvalue::Operand(o) => tagged("operand", vec![operand(o)?]),
+
+        Rvalue::Unary(op, t, o) => tagged("unary", vec![unary(op)?, ty(t), operand(o)?]),
+        Rvalue::Binary(op, t, a, b) => {
+            tagged("binary", vec![binary(op)?, ty(t), operand(a)?, operand(b)?])
+        }
+        Rvalue::Cast(a, b, o) => tagged("cast", vec![ty(a), ty(b), operand(o)?]),
+        Rvalue::TruncatingCast(a, b, o) => {
+            tagged("truncating_cast", vec![ty(a), ty(b), operand(o)?])
+        }
+        Rvalue::SaturatingCast(a, b, o) => {
+            tagged("saturating_cast", vec![ty(a), ty(b), operand(o)?])
+        }
+        Rvalue::BitCast(a, b, o) => tagged("bit_cast", vec![ty(a), ty(b), operand(o)?]),
+        Rvalue::RoundingCast(m, a, b, o) => tagged(
+            "rounding_cast",
+            vec![ty(a), ty(b), operand(o)?, format!("\"{}\"", mode(m))],
+        ),
+        Rvalue::SizeOf(t) => tagged("size_of", vec![ty(t)]),
+        Rvalue::AlignOf(t) => tagged("align_of", vec![ty(t)]),
+        Rvalue::Load(p) => tagged("load", vec![place(p)?]),
+        Rvalue::AddressOf(p) => tagged("address_of", vec![place(p)?]),
+        Rvalue::ConstValue(n) => tagged("const_value", vec![format!("{n}")]),
+        Rvalue::ChooseBits(_, o) => tagged("operand", vec![operand(o)?]),
+        Rvalue::FunctionPointer(FunctionRef::Function(id, args)) if args.len() == 0 => {
+            tagged("function_pointer", vec![format!("{}", id.to_bits())])
+        }
+        Rvalue::CFunctionPointer(id) => {
+            tagged("function_pointer", vec![format!("{}", id.to_bits())])
+        }
+        Rvalue::Intrinsic(Intrinsic::BlackBox(_), args) => {
+            let mut args = args;
+            tagged(
+                "black_box",
+                vec![operand(
+                    args.next()
+                        .ok_or(String::from("wasm32: missing black_box operand"))?,
+                )?],
+            )
+        }
+        Rvalue::Intrinsic(
+            Intrinsic::Addr | Intrinsic::ExposeProvenance | Intrinsic::WithExposedProvenance,
+            args,
+        ) => {
+            let mut args = args;
+            tagged(
+                "pointer",
+                vec![operand(
+                    args.next()
+                        .ok_or(String::from("wasm32: missing pointer operand"))?,
+                )?],
+            )
+        }
+        Rvalue::Intrinsic(Intrinsic::Select(_), args) => {
+            let mut args = args;
+            let condition = operand(
+                args.next()
+                    .ok_or(String::from("wasm32: missing select condition"))?,
+            )?;
+            let yes = operand(
+                args.next()
+                    .ok_or(String::from("wasm32: missing select operand"))?,
+            )?;
+            let no = operand(
+                args.next()
+                    .ok_or(String::from("wasm32: missing select operand"))?,
+            )?;
+            tagged("select", vec![condition, yes, no])
+        }
+        _ => return Err(String::from("wasm32: unsupported MIR rvalue")),
+    })
+}
+fn body(
+    value: Body<'_>,
+    intrinsics: &[(ItemId, String)],
+    variables: &[Ty],
+    terms: &[Option<Ty>],
+) -> Result<String, String> {
+    let mut statements = Vec::new();
+    for statement in value {
+        statements.push(write_statement(statement, intrinsics, variables, terms)?);
+    }
+    Ok(tagged("body", vec![list(statements)]))
+}
+fn write_statement(
+    value: Statement<'_>,
+    intrinsics: &[(ItemId, String)],
+    variables: &[Ty],
+    terms: &[Option<Ty>],
+) -> Result<String, String> {
+    Ok(match value {
+        Statement::Assign(i, v) => tagged("assign", vec![format!("{i}"), rvalue(v)?]),
+        Statement::Store(p, o) => tagged("store", vec![place(p)?, operand(o)?]),
+        Statement::WithStorage(i, t, b) => tagged(
+            "with_storage",
+            vec![format!("{i}"), ty(t), body(b, intrinsics, variables, terms)?],
+        ),
+        Statement::Call(i, FunctionRef::Function(id, args), values) => {
+            let mut generics = Vec::new();
+            for arg in args {
+                generics.push(match arg {
+                    GenericArg::Known(n) => tagged("known", vec![format!("{n}")]),
+                    _ => {
+                        return Err(String::from(
+                            "wasm32: runtime generic arguments are not supported",
+                        ));
+                    }
+                });
+            }
+            let opcode = intrinsics
+                .iter()
+                .find(|it| it.0 == id)
+                .map_or("", |it| it.1.as_str());
+            tagged(
+                "call",
+                vec![
+                    format!("{i}"),
+                    format!("{}", id.to_bits()),
+                    operands(values)?,
+                    list(generics),
+                    String::from("[]"),
+                    bytes(opcode),
+                ],
+            )
+        }
+        Statement::Call(i, FunctionRef::Indirect(pointer), values) => tagged(
+            "indirect",
+            vec![format!("{i}"), operand(pointer)?, operands(values)?],
+        ),
+        Statement::Cond(o, a, b) => tagged(
+            "cond",
+            vec![operand(o)?, body(a, intrinsics, variables, terms)?, body(b, intrinsics, variables, terms)?],
+        ),
+        Statement::Switch(o, arms, otherwise) => {
+            let key_ty = operand_ty(o, variables, terms)?;
+            let mut arms_vec = Vec::new();
+            for arm in arms {
+                let mut keys = Vec::new();
+                for key in arm.keys {
+                    keys.push(format!("{}", switch_bits(key_ty, key)?));
+                }
+                arms_vec.push((list(keys), body(arm.body, intrinsics, variables, terms)?));
+            }
+            let mut cases = tagged("otherwise", vec![body(otherwise, intrinsics, variables, terms)?]);
+            while let Some((keys, inner)) = arms_vec.pop() {
+                cases = tagged("arm", vec![keys, inner, cases]);
+            }
+            tagged("switch", vec![operand(o)?, cases])
+        }
+        Statement::Block(b) => tagged("block", vec![body(b, intrinsics, variables, terms)?]),
+        Statement::Loop(b) => tagged("loop", vec![body(b, intrinsics, variables, terms)?]),
+        Statement::Exit(n) => tagged("exit", vec![format!("{n}")]),
+        Statement::Return(o) => tagged("return", vec![operand(o)?]),
+        Statement::Label(_) => tagged("label", vec![]),
+        Statement::Abort(_) | Statement::Unreachable => tagged("unreachable", vec![]),
+        _ => return Err(String::from("wasm32: unsupported MIR statement")),
+    })
+}
+fn function(
+    intrinsics: &[(ItemId, String)],
+    id: ItemId,
+    name: &str,
+    packed: &PackedFunction,
+) -> Result<String, String> {
+    let mir::Function {
+        generics,
+        parameters,
+        result,
+        variables,
+        entry,
+        body: code,
+    } = packed.get();
+    if !matches!(entry, Entry::Start) {
+        return Err(String::from(
+            "wasm32: coroutine entry points are not supported",
+        ));
+    }
+    let count = generics.parameter_count;
+    let mut terms = Vec::new();
+    let mut type_terms = Vec::new();
+    for t in generics.terms {
+        type_terms.push(match &t { Term::Type(t) => Some(*t), _ => None });
+        terms.push(term(t));
+    }
+    let mut variable_types = Vec::new();
+    let mut params = Vec::new();
+    for p in parameters {
+        variable_types.push(p);
+        params.push(ty(p));
+    }
+    let mut locals = Vec::new();
+    for p in variables {
+        variable_types.push(p);
+        locals.push(ty(p));
+    }
+    Ok(tagged(
+        "function",
+        vec![
+            format!("{}", id.to_bits()),
+            bytes(name),
+            format!("{count}"),
+            list(terms),
+            list(params),
+            ty(result),
+            list(locals),
+            body(code, intrinsics, &variable_types, &type_terms)?,
+        ],
+    ))
+}
+pub fn program(
+    units: &[Arc<Unit>],
+    intrinsics: &[(ItemId, String)],
+    crate_name: &str,
+) -> Result<String, String> {
+    let mut functions = Vec::new();
+    for unit in units {
+        if !unit.declarations().is_empty() {
+            return Err(String::from(
+                "wasm32: aggregate types, statics and constants are not supported yet",
+            ));
+        }
+        for f in unit.functions() {
+            functions.push(function(intrinsics, f.id(), f.name().as_str(), f.item())?);
+        }
+    }
+    // Crate names have already been checked as ASCII identifiers by the CLI.
+    let main = ItemId::root(crate_name).child("main").to_bits();
+    Ok(format!(
+        "{{\"version\":1,\"crate\":\"{crate_name}\",\"main\":{main},\"functions\":{}}}",
+        list(functions)
+    ))
+}

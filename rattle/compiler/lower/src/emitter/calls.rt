@@ -107,6 +107,9 @@ pub(super) fn call(
     let mut frees_box = false;
     match callee {
         Callee::Function(id, arguments) => match implementation(emitter, id) {
+            // Platform intrinsics keep their typed call until the selected backend handles it.
+            // In particular, x86 code generation cannot silently compile a Wasm operation.
+            Some(Implementation::Intrinsic(name)) if name.as_str().starts_with("wasm:") => {}
             Some(Implementation::Intrinsic(name)) => {
                 return intrinsic(emitter, to, name.as_str(), function.terms(arguments)).ok_or(
                     Error::UnknownIntrinsic(id),
